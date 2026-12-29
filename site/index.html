@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Lazy — Control Windows by voice or text</title>
+    <meta
+      name="description"
+      content="Control Chrome/Edge CDP, PowerPoint, and multi-step .docx/.pptx workflows on Windows by voice or text — with local Whisper STT, exact DOM refs, and live Thinking Orbs."
+    />
+    <meta property="og:title" content="Lazy — Your PC. One sentence away." />
+    <meta
+      property="og:description"
+      content="Open-source Windows desktop assistant with exact DOM clicks, 188 indexed apps, live Thinking Orbs, and Mandatory Safety Floor."
+    />
+    <meta property="og:image" content="media/lazy-poster.jpg" />
+    <link rel="icon" type="image/png" href="media/icon.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="dotgrid" aria-hidden="true"></div>
+    <div class="lime-glow" aria-hidden="true"></div>
+
+    <!-- Floating Obsidian Pill Navbar -->
+    <div class="nav-wrap">
+      <nav class="navbar" aria-label="Primary">
+        <a class="brand" href="#top">
+          <span class="brand-ico">
+            <img src="media/icon.png" alt="Lazy logo" />
+          </span>
+          <b>LAZY</b>
+        </a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#orbs">Thinking Orbs</a>
+          <a href="#screens">Screens</a>
+          <a href="#safety">Safety</a>
+          <a href="https://github.com/avadhutgiri12/Lazy" target="_blank" rel="noopener">GitHub</a>
+        </div>
+        <a class="nav-cta" href="#download">Download <span id="nav-ver">v1.0.0</span> ↗</a>
+      </nav>
+    </div>
+
+    <!-- 01 · Hero & Video Showcase -->
+    <header id="top" class="hero section">
+      <div class="pill-tag hero-stagger">
+        <i></i>
+        <span>OPEN SOURCE · WINDOWS 10 / 11 · AUTO-BUILT RELEASES</span>
+      </div>
+      <h1 class="hero-stagger">
+        Your PC.<br />
+        <span class="lime-highlight">One sentence</span> away.
+      </h1>
+      <p class="lead hero-stagger">
+        Control Chrome, Edge, PowerPoint, and multi-step <code>.docx</code> /
+        <code>.pptx</code> workflows by voice or text — with local Whisper STT,
+        exact DOM refs, and live <strong>Thinking Orbs</strong>.
+      </p>
+      <div class="cta-row hero-stagger">
+        <a
+          id="hero-setup-btn"
+          class="btn-pri"
+          href="https://github.com/avadhutgiri12/Lazy/releases/latest"
+          target="_blank"
+          rel="noopener"
+        >
+          Download for Windows <em>Setup .exe</em>
+        </a>
+        <a
+          id="hero-portable-btn"
+          class="btn-sec"
+          href="https://github.com/avadhutgiri12/Lazy/releases/latest"
+          target="_blank"
+          rel="noopener"
+        >
+          Portable .exe
+        </a>
+      </div>
+      <div class="keys hero-stagger" aria-label="Global keyboard shortcut">
+        <span>Press</span>
+        <b class="keycap">Alt</b>
+        <b class="keycap">Shift</b>
+        <b class="keycap">Space</b>
+        <span>anywhere on Windows</span>
+      </div>
+
+      <!-- Playable 1080p Launch Video Theater -->
+      <div class="video-shell" id="video-shell">
+        <div class="video-stage">
+          <video
+            id="demo-video"
+            src="media/lazy-demo.mp4"
+            poster="media/lazy-poster.jpg"
+            playsinline
+            preload="metadata"
+          ></video>
+          <button
+            id="video-play-overlay"
+            class="play-btn"
+            type="button"
+            aria-label="Play Lazy launch video"
+          >
+            <svg viewBox="0 0 24 24" width="32" height="32" fill="currentColor" aria-hidden="true">
+              <path d="M8 5.5v13l11-6.5z" />
+            </svg>
+          </button>
+        </div>
+        <div class="vid-bar">
+          <button id="vid-toggle" class="vid-ctrl" type="button" aria-label="Play or pause">Play</button>
+          <span class="vid-name">lazy-demo.mp4</span>
+          <div class="scrub" id="vid-scrub" role="slider" aria-label="Video progress" tabindex="0">
+            <i id="vid-fill"></i>
+          </div>
+          <span id="vid-time">00:00 / 00:20</span>
+          <button id="vid-mute" class="vid-ctrl" type="button" aria-label="Toggle sound">Unmute</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- 02 · Bento Features Section -->
+    <section id="features" class="section container">
+      <div class="sec-head reveal">
+        <div>
+          <span class="tag lime">CORE CAPABILITIES</span>
+          <h2>Built to finish<br />the whole task.</h2>
+        </div>
+        <span class="scroll-note">Exact DOM · Dynamic Index · Verified Outputs</span>
+      </div>
+
+      <div class="bento">
+        <article class="bcard reveal-card">
+          <div>
+            <h3>Exact Chrome &amp; Edge CDP</h3>
+            <p>
+              Attaches to your real Chrome or Edge debug port (<code>9222</code>)
+              or falls back to the built-in Lazy Browser. Clicks links by stable
+              DOM ref instead of guessing screen pixels.
+            </p>
+          </div>
+          <div class="ref-mock" id="ref-demo">
+            <b>Solar Energy Outlook 2025</b>
+            <span class="ref-badge">ref e1 · 0px miss</span>
+            <img class="demo-cursor" src="media/cursor.png" alt="" aria-hidden="true" />
+          </div>
+        </article>
+
+        <article class="bcard dark reveal-card">
+          <div class="big-num" id="app-counter" data-target="188">188</div>
+          <div>
+            <h3>Apps indexed</h3>
+            <p>
+              Start Menu, Registry App Paths, and Microsoft Store apps indexed
+              dynamically — PowerPoint and Word launch cleanly every time.
+            </p>
+            <div class="app-pills">
+              <span class="hi">PowerPoint</span>
+              <span>Chrome</span>
+              <span>Word</span>
+              <span>Edge</span>
+            </div>
+          </div>
+        </article>
+
+        <article class="bcard lime reveal-card">
+          <div>
+            <h3>Docs &amp; Decks</h3>
+            <p>
+              Multi-step planner tracks goals, checklists, notes, and files —
+              creating real <code>.docx</code> and <code>.pptx</code> documents
+              with embedded images and <code>.bak</code> backups.
+            </p>
+          </div>
+          <div class="doc-strip mono">Solar-Energy.pptx · Research.docx</div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 · Thinking Orbs Obsidian Band -->
+    <section id="orbs" class="section container">
+      <div class="orbs-band reveal">
+        <div>
+          <span class="tag dark-pill">THINKING ORBS ENGINE</span>
+          <h2>Every thought,<br />visibly alive.</h2>
+          <p>
+            Powered by the MIT-licensed 2D-canvas dotted 3D orb engine. Lazy
+            automatically shifts its orb to match what the agent is doing —
+            zero heavy WebGL, HiDPI-crisp, and reduced-motion safe.
+          </p>
+          <p class="orb-credit">
+            Click or scroll to inspect each semantic state.
+          </p>
+        </div>
+        <div class="orbs-grid" id="orbs-grid">
+          <button class="ocard on" type="button" data-state="searching">
+            <canvas width="56" height="56" aria-hidden="true"></canvas>
+            <div><b>Searching</b><small>Globe meridian scan</small></div>
+          </button>
+          <button class="ocard" type="button" data-state="weaving">
+            <canvas width="56" height="56" aria-hidden="true"></canvas>
+            <div><b>Planning</b><small>Multi-step braid</small></div>
+          </button>
+          <button class="ocard" type="button" data-state="composing">
+            <canvas width="56" height="56" aria-hidden="true"></canvas>
+            <div><b>Composing</b><small>Ribbon deck build</small></div>
+          </button>
+          <button class="ocard" type="button" data-state="solving">
+            <canvas width="56" height="56" aria-hidden="true"></canvas>
+            <div><b>Solving</b><small>Rubik verification</small></div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 · Interactive Screen Gallery -->
+    <section id="screens" class="section container">
+      <div class="sec-head reveal">
+        <div>
+          <span class="tag obsidian">INSIDE LAZY</span>
+          <h2>Designed for clarity.<br />Locked for safety.</h2>
+        </div>
+        <span class="scroll-note">Click any screen to enlarge</span>
+      </div>
+
+      <div class="gallery">
+        <button class="gcard reveal-card" type="button" data-full="media/screens/01-floating-bar.png" data-caption="Floating Command Bar — Rest, listening waveform, working Thinking Orb, paused state, and expandable Summary drawer">
+          <img src="media/screens/01-floating-bar.png" alt="Floating Command Bar" loading="lazy" />
+          <b>Floating Command Bar</b>
+          <small>Command pill &amp; live Obsidian Summary</small>
+        </button>
+        <button class="gcard reveal-card" type="button" data-full="media/screens/02-workspace-tasks.png" data-caption="Workspace Dashboard — Live run pill, indexed Windows apps, task cards, and Summary docs scratchpad">
+          <img src="media/screens/02-workspace-tasks.png" alt="Workspace Dashboard" loading="lazy" />
+          <b>Workspace Dashboard</b>
+          <small>Active tasks, indexed apps &amp; docs panel</small>
+        </button>
+        <button class="gcard reveal-card" type="button" data-full="media/screens/03-timeline-flow.png" data-caption="Execution Timeline — Curved charcoal header, phase milestone axis, notes, files, and bottom scrubber dock">
+          <img src="media/screens/03-timeline-flow.png" alt="Execution Timeline" loading="lazy" />
+          <b>Multi-Step Timeline</b>
+          <small>Phase flow, notes, files &amp; scrubber dock</small>
+        </button>
+        <button class="gcard reveal-card" type="button" data-full="media/screens/04-settings-hub.png" data-caption="Settings Hub — Browser engine selection, debug port 9222, privacy toggles, and shortcut keycaps">
+          <img src="media/screens/04-settings-hub.png" alt="Settings Hub" loading="lazy" />
+          <b>Settings Hub</b>
+          <small>Chrome/Edge CDP, Whisper &amp; privacy controls</small>
+        </button>
+        <button class="gcard reveal-card" type="button" data-full="media/screens/05-setup-wizard.png" data-caption="Setup Wizard — Milestone rail and 4-option AI picker highlighting ChatGPT sign-in, local PC, API key, or custom server">
+          <img src="media/screens/05-setup-wizard.png" alt="Setup Wizard" loading="lazy" />
+          <b>Setup Wizard</b>
+          <small>ChatGPT, local PC, API key, or custom server</small>
+        </button>
+        <button class="gcard reveal-card" type="button" data-full="media/screens/07-tray-and-overlay.png" data-caption="Tray Menu, Set-of-Mark Overlays & 3D Black Cursor — Obsidian popover with Ctrl+, shortcut and high-contrast ref badges">
+          <img src="media/screens/07-tray-and-overlay.png" alt="Tray Menu and 3D Black Cursor" loading="lazy" />
+          <b>Tray &amp; Overlay Marks</b>
+          <small>Set-of-Mark badges &amp; glossy 3D black cursor</small>
+        </button>
+      </div>
+    </section>
+
+    <!-- 05 · Safety Floor -->
+    <section id="safety" class="section container">
+      <div class="safety-band reveal">
+        <div class="safety-copy">
+          <span class="tag lime">MANDATORY SAFETY FLOOR</span>
+          <h2>Even in “Never ask” mode, risky actions stop.</h2>
+          <p>
+            Executable and script downloads (<code>.exe</code>, <code>.msi</code>,
+            <code>.bat</code>, <code>.ps1</code>) and existing document overwrites
+            always require a <strong>physical click</strong>. Voice approval is
+            disabled, SSRF redirects are checked on every hop, and destructive
+            system binaries are blocked from unattended launches.
+          </p>
+        </div>
+        <img class="safety-shot" src="media/screens/06-approval-review.png" alt="Safety Guard Approval Dialog" loading="lazy" />
+      </div>
+    </section>
+
+    <!-- 06 · Download Matrix -->
+    <section id="download" class="section container">
+      <div class="dl-band reveal">
+        <div>
+          <span class="tag lime">GITHUB RELEASES · AUTO-BUILT</span>
+          <h2>Download Lazy<br />for Windows.</h2>
+          <p>
+            Every push to <code>main</code> is tested, compiled (<code>lazy-controls.exe</code>
+            included), and published automatically via GitHub Actions. Pick the
+            standard installer or portable build.
+          </p>
+          <p class="dl-meta mono" id="release-meta">Latest: v1.0.0 · Windows x64</p>
+        </div>
+        <div class="dl-cards">
+          <a
+            id="dl-setup-card"
+            class="dl-tile pri"
+            href="https://github.com/avadhutgiri12/Lazy/releases/latest"
+            target="_blank"
+            rel="noopener"
+          >
+            <span>RECOMMENDED · X64</span>
+            <b>Setup Installer</b>
+            <small id="dl-setup-name">Lazy-Setup-1.0.0.exe ↗</small>
+          </a>
+          <a
+            id="dl-portable-card"
+            class="dl-tile"
+            href="https://github.com/avadhutgiri12/Lazy/releases/latest"
+            target="_blank"
+            rel="noopener"
+          >
+            <span>NO INSTALL · X64</span>
+            <b>Portable App</b>
+            <small id="dl-portable-name">Lazy-Portable-1.0.0.exe ↗</small>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="container footer">
+      <div class="foot-brand">
+        <img src="media/icon.png" alt="Lazy" />
+        <span>LAZY · MIT License</span>
+      </div>
+      <div class="foot-links">
+        <a href="https://github.com/avadhutgiri12/Lazy" target="_blank" rel="noopener">Repository</a>
+        <a href="https://github.com/avadhutgiri12/Lazy/releases" target="_blank" rel="noopener">Releases</a>
+        <a href="https://github.com/Jakubantalik/thinking-orbs" target="_blank" rel="noopener">Thinking Orbs</a>
+      </div>
+    </footer>
+
+    <!-- Lightbox Modal for Gallery Screens -->
+    <div id="lightbox" class="lightbox" hidden role="dialog" aria-modal="true" aria-label="Screenshot preview">
+      <button id="lb-close" class="lb-close" type="button" aria-label="Close preview">×</button>
+      <img id="lb-img" src="" alt="" />
+      <p id="lb-cap"></p>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js" defer></script>
+    <script src="media/orbs.js" defer></script>
+    <script src="main.js" defer></script>
+  </body>
+</html>
