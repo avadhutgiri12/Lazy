@@ -40,11 +40,9 @@ jobs:
       - name: Run unit tests
         run: npm test
 
-      - name: Ensure optional runtime resource folders exist
+      - name: Fetch Whisper & Llama Windows x64 runtimes
         shell: pwsh
-        run: |
-          New-Item -ItemType Directory -Force -Path "resources/whisper" | Out-Null
-          New-Item -ItemType Directory -Force -Path "resources/llama" | Out-Null
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-runtime.ps1
 
       - name: Build Windows Setup & Portable executables (x64)
         env:

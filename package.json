@@ -1,7 +1,7 @@
 {
   "name": "lazy",
   "productName": "Lazy",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "private": true,
   "description": "Control your Windows desktop, browsers, and multi-step tasks by voice or text",
   "author": "Lazy",

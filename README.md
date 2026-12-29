@@ -62,8 +62,8 @@
 
 | Target | Download | First launch |
 | :--- | :--- | :--- |
-| **Windows Installer (x64)** | [**Lazy-Setup-1.0.0.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | Recommended. Standard NSIS installer with Desktop & Start Menu shortcuts. |
-| **Windows Portable (x64)** | [**Lazy-Portable-1.0.0.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | No install required. Double-click to run directly from any folder or USB drive. |
+| **Windows Installer (x64)** | [**Lazy-Setup-1.0.2.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | Recommended. Standard NSIS installer with Desktop & Start Menu shortcuts. |
+| **Windows Portable (x64)** | [**Lazy-Portable-1.0.2.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | No install required. Double-click to run directly from any folder or USB drive. |
 
 **Automatic in-app updates.** On startup, Lazy automatically checks GitHub Releases for a newer version. If one is available, an on-screen banner appears—click **Update** and Lazy downloads, verifies, and installs the new version automatically (you can toggle this anytime in Settings).
 
@@ -268,7 +268,7 @@ npm start
 | `npm start` | Launch Lazy in development mode |
 | `npm test` | Run all 37 unit & regression tests |
 | `npm run build:controls` | Compile `app/controls/lazy-helper.cs` → `resources/controls/lazy-controls.exe` |
-| `npm run build:win` | Package `dist\Lazy-Setup-1.0.0.exe` and `dist\Lazy-Portable-1.0.0.exe` (x64) |
+| `npm run build:win` | Package `dist\Lazy-Setup-1.0.2.exe` and `dist\Lazy-Portable-1.0.2.exe` (x64) |
 
 ---
 

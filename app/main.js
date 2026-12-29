@@ -1642,6 +1642,7 @@ function choose(id) {
   if (id === "quit") return app.quit();
   if (id === "updates") return checkForUpdates();
   if (id === "setup") return open();
+  if (id === "setup-wizard") return openSetup("welcome");
   if (id === "access") return setup.open("access");
   if (id === "mic") return openMicrophone();
   if (id === "show") return open();

@@ -49,6 +49,11 @@ function entries({
   list.push({ line: true });
   if (settings)
     list.push({
+      id: "setup-wizard",
+      label: tr("Setup Wizard…"),
+    });
+  if (settings)
+    list.push({
       id: "settings",
       label: tr("Settings…"),
       hint: mac ? "⌘ ," : "Ctrl+,",
