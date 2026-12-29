@@ -1,30 +1,55 @@
-/* The bar and the sheet that opens below it. See design/COMPONENTS.md. */
+/* Lazy Floating Command Bar — Stone × Obsidian × Acid-Lime */
 #bar {
-  --command-height: 42px;
-  border-radius: var(--radius-sheet);
+  --command-height: 48px;
+  background: var(--color-obsidian);
+  border-radius: var(--radius-pill);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    0 18px 46px -14px rgba(0, 0, 0, 0.62);
   margin: 0 auto;
   overflow: hidden;
-  transition: width var(--motion-move) var(--ease-out);
-  width: 240px;
+  transition:
+    width var(--motion-move) var(--ease-out),
+    border-radius var(--motion-quick) var(--ease-out);
+  width: 268px;
+}
+#bar.paged,
+#bar:has(#sheet:not([hidden])),
+#bar:has(#settings:not([hidden])) {
+  border-radius: var(--radius-sheet);
 }
 #command {
   align-items: center;
   display: flex;
-  gap: 9px;
+  gap: 8px;
   height: var(--command-height);
-  padding: 0 6px 0 7px;
+  padding: 0 7px 0 8px;
 }
-#command img {
+.logo-chip {
   -webkit-app-region: drag;
-  border-radius: var(--radius-small);
+  background: #ffffff;
+  border-radius: 11px;
+  cursor: grab;
+  display: grid;
   flex: none;
-  height: 28px;
-  width: 28px;
+  height: 32px;
+  place-items: center;
+  width: 32px;
+}
+.logo-chip img {
+  -webkit-app-region: drag;
+  border-radius: 6px;
+  height: 22px;
+  object-fit: contain;
+  width: 22px;
 }
 #prompt {
   background: none;
   border: 0;
+  color: #ffffff;
   flex: 1;
+  font-size: 13.5px;
+  font-weight: 500;
   min-width: 0;
   outline: 0;
   text-overflow: ellipsis;
@@ -34,19 +59,32 @@
   color: var(--color-text-3);
   opacity: 1;
 }
-/* While Lazy listens or is paused, the first key already goes in here. */
 .unseen #prompt {
   opacity: 0;
   position: absolute;
   width: 0;
 }
 #words {
+  color: #ffffff;
   flex: 1;
+  font-size: 13px;
+  font-weight: 600;
   letter-spacing: -0.01em;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+/* Acid-lime embedded progress pill while actively working */
+#bar.working #words {
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-light);
+  font-weight: 700;
+  padding: 5px 12px;
+}
+#bar.paused #mark {
+  display: none;
 }
 #wave {
   flex: none;
@@ -57,20 +95,21 @@
   flex: 1;
 }
 .heard #wave {
-  width: 56px;
+  width: 60px;
 }
 #rec {
   background: var(--color-stop);
   border-radius: 50%;
+  box-shadow: 0 0 10px rgba(255, 90, 82, 0.55);
   flex: none;
   height: 9px;
   margin: 0 2px;
   width: 9px;
 }
-/* Always in the Tab order, but it takes no room until it’s needed. Then it
-   takes room from the field, so the bar and the microphone stay put. */
+/* Workspace & Settings reveal smoothly on hover/expand without jumping the mic */
+#workspace,
 #gear {
-  margin-left: -9px;
+  margin-left: -8px;
   opacity: 0;
   overflow: hidden;
   transition:
@@ -79,11 +118,13 @@
     width var(--motion-quick) var(--ease-out);
   width: 0;
 }
+.wide #workspace,
 .wide #gear,
+#workspace:focus-visible,
 #gear:focus-visible {
   margin-left: 0;
   opacity: 1;
-  width: 30px;
+  width: 32px;
 }
 #carry {
   white-space: nowrap;
@@ -94,14 +135,12 @@
   max-height: calc(var(--room) - var(--command-height));
   overflow: auto;
   overscroll-behavior: contain;
-  padding: 4px 16px 16px;
+  padding: 6px 16px 16px;
 }
 #settings {
-  /* Each page restores its own scroll position when its contents change. */
   overflow-anchor: none;
-  padding-bottom: 8px;
+  padding-bottom: 10px;
 }
-/* The same page change hides the command and frees its space for the list. */
 #bar.paged {
   --command-height: 0px;
 }
@@ -111,25 +150,30 @@
 .head {
   align-items: center;
   background: inherit;
+  border-bottom: 1px solid var(--color-line);
   display: flex;
-  font-size: var(--size-heading);
-  font-weight: 630;
+  font-size: 16px;
+  font-weight: 750;
   gap: 8px;
-  height: 46px;
-  letter-spacing: -0.012em;
-  margin-left: -8px;
+  height: 48px;
+  letter-spacing: -0.02em;
+  margin: 0 -4px 8px;
 }
 .head .rnd {
-  background: none;
+  background: var(--color-obsidian-2);
 }
 .head .rnd:hover {
-  background: var(--color-fill);
+  background: var(--color-obsidian-3);
 }
 .reply {
-  line-height: 1.45;
-  max-height: 262px;
+  background: var(--color-obsidian-2);
+  border-radius: var(--radius-tile);
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  line-height: 1.5;
+  max-height: 270px;
   overflow: auto;
   overflow-wrap: anywhere;
+  padding: 13px 15px;
   user-select: text;
 }
 .reply > * + * {
@@ -137,19 +181,20 @@
 }
 .reply ol,
 .reply ul {
-  padding-left: 24px;
+  padding-left: 22px;
 }
 .reply li + li {
   margin-top: 4px;
 }
 .reply a {
-  color: var(--color-ice);
+  color: var(--color-primary);
   cursor: pointer;
+  font-weight: 600;
 }
 .cmds > div {
   border-top: 1px solid var(--color-line);
   display: flex;
-  font-weight: 560;
+  font-weight: 600;
   gap: 12px;
   padding: 8px 0;
 }
@@ -157,7 +202,7 @@
   border: 0;
 }
 .cmds span {
-  color: var(--color-text-2);
+  color: var(--color-text-3);
   font-size: var(--size-caption);
   font-weight: 400;
   margin-left: auto;
@@ -168,30 +213,78 @@
   font-size: var(--size-caption);
   padding: 6px 0 8px;
 }
-/* Focus moves to the title when a page opens. It isn't a control. */
 .head [role="heading"]:focus {
   outline: none;
 }
 
-.task-meta {
+/* Obsidian Summary & Multi-Step Task Drawer (Screen 01) */
+.sum-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin: 2px 0 10px;
+}
+.sum-head h3 {
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+.sum-badge {
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-light);
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 800;
+  padding: 3px 9px;
+}
+.task-goal {
+  background: var(--color-obsidian-2);
+  border-radius: var(--radius-tile);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-text-2);
-  font-size: var(--size-caption);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-  padding: 6px 0 8px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin-bottom: 10px;
+  padding: 10px 12px;
 }
 .task-list {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 7px;
   max-height: 220px;
   overflow: auto;
 }
 .task-item {
   align-items: center;
+  background: var(--color-obsidian-2);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--color-line);
   display: flex;
-  font-size: var(--size-label);
-  gap: 9px;
+  font-size: 12.5px;
+  font-weight: 600;
+  gap: 10px;
+  padding: 9px 11px;
+}
+.task-item.active {
+  background: var(--color-primary);
+  box-shadow: none;
+  color: var(--color-on-light);
+  font-weight: 700;
+}
+.task-item.active .st.go {
+  background: conic-gradient(#0c0c0c, transparent);
+}
+.task-item .task-tag {
+  color: var(--color-text-3);
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 700;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.task-item.active .task-tag {
+  color: rgba(12, 12, 12, 0.72);
 }
 .task-title {
   flex: 1;
@@ -199,4 +292,56 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.task-files {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 10px;
+}
+.task-file {
+  align-items: center;
+  background: var(--color-obsidian-2);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+  padding: 7px 9px;
+}
+.task-file-ext {
+  background: var(--color-primary);
+  border-radius: 7px;
+  color: var(--color-on-light);
+  flex: none;
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 4px 5px;
+  text-transform: uppercase;
+}
+.task-file-name {
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 650;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.task-foot {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+.task-open-ws {
+  background: var(--color-obsidian-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-primary);
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 6px 12px;
+  transition: background var(--motion-quick);
+}
+.task-open-ws:hover {
+  background: #2f2f2b;
 }

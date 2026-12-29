@@ -1,11 +1,10 @@
-/* Parts shared by every Lazy window. See design/COMPONENTS.md. */
+/* Shared UI components for Lazy — Stone × Obsidian × Acid-Lime */
 :root {
   color-scheme: dark;
-  --ui:
-    -apple-system, BlinkMacSystemFont, "SF Pro Display",
-    "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
-  --mono: ui-monospace, "SF Mono", Consolas, monospace;
+  --ui: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --mono: "Cascadia Code", ui-monospace, Consolas, monospace;
   --surface: linear-gradient(
+    180deg,
     var(--color-surface-top),
     var(--color-surface-bottom)
   );
@@ -54,34 +53,35 @@ img {
 }
 :focus-visible {
   outline: 2px solid var(--color-primary);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 svg.i {
   fill: none;
   stroke: currentColor;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke-width: 1.8;
+  stroke-width: 1.9;
 }
-/* Icons are drawn again when something changes, also while a button is down.
-   A click that started on an old icon would be lost. */
 button svg {
   pointer-events: none;
 }
 .surface {
   background: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    0 20px 54px -16px rgba(0, 0, 0, 0.52);
 }
 
 /* Buttons */
 .btn {
   border-radius: var(--radius-pill);
   font-size: var(--size-label);
-  font-weight: 600;
+  font-weight: 700;
   min-height: 36px;
-  padding: 7px 12px;
+  padding: 7px 14px;
   transition:
     background var(--motion-quick),
+    color var(--motion-quick),
     transform var(--motion-quick) var(--ease-out);
 }
 .btn:active:not(:disabled) {
@@ -92,20 +92,22 @@ button svg {
   color: var(--color-on-light);
 }
 .btn.pri:hover {
-  background: var(--color-key-face);
+  background: var(--color-primary-hover);
 }
 .btn.sec {
   background: var(--color-fill);
+  color: var(--color-text);
 }
 .btn.sec:hover {
   background: var(--color-fill-hover);
 }
 .btn:disabled {
   background: var(--color-fill);
-  color: color-mix(in srgb, var(--color-text) 50%, transparent);
+  color: color-mix(in srgb, var(--color-text) 45%, transparent);
 }
 .btn.sm {
   display: inline-grid;
+  font-size: var(--size-caption);
   min-height: 30px;
   padding: 4px 14px;
   place-items: center;
@@ -125,38 +127,47 @@ button svg {
   text-underline-offset: 3px;
 }
 .link:hover {
-  color: var(--color-text);
+  color: var(--color-primary);
 }
 .rnd {
-  background: var(--color-fill);
+  background: var(--color-obsidian-3);
   border-radius: 50%;
+  color: var(--color-text);
   display: grid;
   flex: none;
-  height: 30px;
+  height: 32px;
   place-items: center;
-  transition: background var(--motion-quick);
-  width: 30px;
+  transition:
+    background var(--motion-quick),
+    color var(--motion-quick),
+    transform var(--motion-quick) var(--ease-out);
+  width: 32px;
 }
 .rnd:hover {
-  background: var(--color-fill-hover);
+  background: #30302c;
+}
+.rnd:active {
+  transform: scale(0.94);
 }
 .rnd svg {
-  width: 16px;
+  width: 15px;
 }
 .rnd.mic {
-  background: linear-gradient(
-    160deg,
-    var(--color-ice),
-    var(--color-sky) 60%,
-    var(--color-indigo)
-  );
-}
-.rnd.stop {
   background: var(--color-primary);
   color: var(--color-on-light);
 }
+.rnd.mic:hover {
+  background: var(--color-primary-hover);
+}
+.rnd.stop {
+  background: #ffffff;
+  color: var(--color-on-light);
+}
+.rnd.stop:hover {
+  background: var(--color-stone);
+}
 
-/* Status circle. The shape carries the meaning, not only the color. */
+/* Status circle */
 .st {
   border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px var(--color-outline);
@@ -170,7 +181,7 @@ button svg {
   animation: turn 0.9s linear infinite;
   background: conic-gradient(var(--color-primary), transparent);
   box-shadow: none;
-  mask: radial-gradient(farthest-side, transparent 66%, black 69%);
+  mask: radial-gradient(farthest-side, transparent 64%, black 67%);
 }
 .st.ok {
   background: var(--color-ok);
@@ -178,7 +189,7 @@ button svg {
 }
 .st.ok::after {
   border: solid var(--color-on-light);
-  border-width: 0 0 2.2px 2.2px;
+  border-width: 0 0 2.3px 2.3px;
   content: "";
   height: 5px;
   transform: rotate(-45deg) translate(1px, -1px);
@@ -206,7 +217,7 @@ button svg {
   display: flex;
   font-size: var(--size-label);
   gap: 10px;
-  padding: 9px 0;
+  padding: 10px 0;
   position: relative;
   text-align: left;
   width: 100%;
@@ -216,10 +227,10 @@ button svg {
   overflow-wrap: anywhere;
 }
 .ln small {
-  color: var(--color-text-2);
+  color: var(--color-text-3);
   display: block;
   font-size: var(--size-caption);
-  line-height: 1.4;
+  line-height: 1.38;
 }
 .ln small.warn {
   color: var(--color-warn);
@@ -258,7 +269,7 @@ button.ln::before {
   right: 8px !important;
 }
 button.ln:hover:not(:disabled) {
-  background: var(--color-fill);
+  background: var(--color-obsidian-2);
 }
 button.ln:focus-visible,
 .md:focus-visible {
@@ -272,100 +283,118 @@ button.ln:disabled {
   border-radius: var(--radius-pill);
   display: block;
   flex: none;
-  height: 21px;
+  height: 22px;
   position: relative;
   transition: background var(--motion-quick);
-  width: 36px;
+  width: 40px;
 }
 .sw::after {
-  background: var(--color-primary);
+  background: #ffffff;
   border-radius: 50%;
   content: "";
-  height: 17px;
-  left: 2px;
+  height: 16px;
+  left: 3px;
   position: absolute;
-  top: 2px;
-  transition: transform var(--motion-move) var(--ease-out);
-  width: 17px;
+  top: 3px;
+  transition:
+    transform var(--motion-move) var(--ease-out),
+    background var(--motion-quick);
+  width: 16px;
 }
 [aria-checked="true"] > .sw,
 [aria-checked="true"] .r > .sw {
-  background: var(--color-accent);
+  background: var(--color-primary);
 }
 [aria-checked="true"] > .sw::after,
 [aria-checked="true"] .r > .sw::after {
-  transform: translateX(15px);
+  background: var(--color-on-light);
+  transform: translateX(18px);
 }
 .seg {
-  background: var(--color-well);
-  border-radius: var(--radius-control);
+  background: var(--color-obsidian-2);
+  border-radius: var(--radius-pill);
   display: flex;
-  padding: 2px;
+  padding: 3px;
 }
 .seg button {
-  border-radius: var(--radius-small);
+  border-radius: var(--radius-pill);
   color: var(--color-text-2);
   font-size: var(--size-caption);
+  font-weight: 600;
   min-height: 26px;
-  padding: 0 10px;
+  padding: 0 11px;
   white-space: nowrap;
 }
 .seg button[aria-checked="true"] {
-  background: var(--color-fill-hover);
-  color: var(--color-text);
-  font-weight: 600;
+  background: var(--color-primary);
+  color: var(--color-on-light);
+  font-weight: 700;
 }
 .seg button:focus-visible {
   outline-offset: 1px;
 }
 
-/* Choice list */
+/* Choice list (Radio cards) */
+.mds {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
 .md {
   align-items: center;
-  border-radius: var(--radius-control);
+  background: var(--color-obsidian-2);
+  border-radius: var(--radius-tile);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   display: flex;
   font-size: var(--size-label);
-  font-weight: 560;
-  gap: 13px;
-  margin: 0 -8px;
-  min-height: 44px;
-  padding: 7px 8px;
+  font-weight: 600;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 12px;
   text-align: left;
-  width: calc(100% + 16px);
+  transition:
+    background var(--motion-quick),
+    box-shadow var(--motion-quick);
+  width: 100%;
 }
 .md span {
   min-width: 0;
   overflow-wrap: anywhere;
 }
 .md small {
-  color: var(--color-text-2);
+  color: var(--color-text-3);
   display: block;
   font-size: var(--size-caption);
   font-weight: 400;
-  line-height: 1.4;
+  line-height: 1.38;
 }
 .md > i {
   border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px var(--color-outline);
   flex: none;
-  height: 20px;
-  width: 20px;
+  height: 18px;
+  width: 18px;
+}
+.md[aria-checked="true"] {
+  background: #1a1a17;
+  box-shadow: inset 0 0 0 1.5px var(--color-primary);
 }
 .md[aria-checked="true"] > i {
-  box-shadow: inset 0 0 0 6px var(--color-primary);
+  box-shadow: inset 0 0 0 5px var(--color-primary);
 }
 .md em {
-  background: var(--color-fill);
-  border-radius: var(--radius-control);
+  background: var(--color-primary);
+  border-radius: var(--radius-pill);
+  color: var(--color-on-light);
   flex: none;
-  font-size: var(--size-caption);
+  font-size: 10.5px;
   font-style: normal;
-  font-weight: 600;
+  font-weight: 800;
   margin-left: auto;
-  padding: 3px 10px;
+  padding: 3px 9px;
 }
 .md:hover:not(:disabled) {
-  background: var(--color-fill);
+  background: #1e1e1b;
 }
 .md:disabled {
   opacity: 0.55;
@@ -375,10 +404,10 @@ button.ln:disabled {
 .field,
 .area,
 .find {
-  background: var(--color-well);
+  background: var(--color-obsidian-2);
   border: 0;
   border-radius: var(--radius-tile);
-  box-shadow: inset 0 0 0 1px var(--color-fill-hover);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   font-size: var(--size-label);
   outline: 0;
   padding: 0 14px;
@@ -388,7 +417,7 @@ button.ln:disabled {
 .field:focus,
 .area:focus,
 .find:focus {
-  box-shadow: inset 0 0 0 2px var(--color-ice);
+  box-shadow: inset 0 0 0 1.5px var(--color-primary);
 }
 .field::placeholder,
 .area::placeholder,
@@ -407,8 +436,8 @@ button.ln:disabled {
   resize: none;
 }
 .find {
-  border-radius: var(--radius-control);
-  height: 38px;
+  border-radius: var(--radius-pill);
+  height: 36px;
 }
 .keyw {
   position: relative;
@@ -416,8 +445,8 @@ button.ln:disabled {
 .keyw .tag {
   align-items: center;
   display: flex;
-  font-size: var(--size-label);
-  font-weight: 600;
+  font-size: var(--size-caption);
+  font-weight: 700;
   gap: 7px;
   inset: 0 14px 0 auto;
   pointer-events: none;
@@ -454,20 +483,21 @@ button.ln:disabled {
 }
 .chips > * {
   align-items: center;
-  background: var(--color-fill);
-  border-radius: var(--radius-tile);
+  background: var(--color-obsidian-2);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-line);
   color: var(--color-text);
   display: flex;
-  font-size: var(--size-label);
-  font-weight: 550;
-  min-height: 31px;
+  font-size: var(--size-caption);
+  font-weight: 600;
+  min-height: 30px;
   padding: 0 13px;
 }
 .chips button:hover {
-  background: var(--color-fill-hover);
+  background: var(--color-obsidian-3);
 }
 .tip {
-  color: var(--color-text-2);
+  color: var(--color-text-3);
   font-size: var(--size-caption);
   line-height: 1.4;
   padding: 8px 0 6px;
@@ -479,16 +509,18 @@ button.ln:disabled {
   color: var(--color-ok);
 }
 .lab {
-  color: var(--color-text-2);
-  font-size: var(--size-caption);
-  font-weight: 600;
-  padding: 12px 0 4px;
+  color: var(--color-text-3);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 12px 0 6px;
+  text-transform: uppercase;
 }
 .prog {
-  background: var(--color-fill);
-  border-radius: var(--radius-small);
-  height: 4px;
-  margin: 2px 0 14px;
+  background: var(--color-obsidian-3);
+  border-radius: var(--radius-pill);
+  height: 5px;
+  margin: 4px 0 14px;
   overflow: hidden;
 }
 .prog i {
@@ -501,38 +533,40 @@ button.ln:disabled {
 .sh {
   display: block;
   font-size: var(--size-heading);
-  font-weight: 630;
-  letter-spacing: -0.012em;
-  line-height: 1.3;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
   overflow-wrap: anywhere;
 }
 .sp2 {
   color: var(--color-text-2);
-  margin: 4px 0 16px;
+  font-size: var(--size-label);
+  margin: 5px 0 16px;
   overflow-wrap: anywhere;
 }
 .caps {
   align-items: center;
-  background: var(--color-well);
+  background: var(--color-obsidian-2);
   border-radius: var(--radius-tile);
   display: flex;
   gap: 8px;
-  height: 92px;
+  height: 88px;
   justify-content: center;
   margin: 4px 0 10px;
 }
 .caps.rec {
-  box-shadow: inset 0 0 0 2px var(--color-ice);
+  box-shadow: inset 0 0 0 1.5px var(--color-primary);
 }
 .caps b {
-  background: linear-gradient(var(--color-primary), var(--color-key-face));
+  background: #ffffff;
   border-radius: var(--radius-control);
-  box-shadow: 0 4px 0 var(--color-key-side);
+  box-shadow: 0 3px 0 #c8c8c0;
   color: var(--color-on-light);
   display: grid;
-  font-size: var(--size-body);
-  font-weight: 600;
-  height: 42px;
+  font-family: var(--mono);
+  font-size: 13px;
+  font-weight: 700;
+  height: 40px;
   min-width: 44px;
   padding: 0 13px;
   place-items: center;
@@ -545,17 +579,29 @@ button.ln:disabled {
   white-space: nowrap;
   width: 1px;
 }
+/* Clean slim scrollbars inside obsidian drawers */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(196, 255, 62, 0.45);
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
-    /* Even a tiny duration starts a transition on every property, leaving
-       the previous layout in place when Settings restores its scroll. */
     transition: none !important;
   }
-  /* A still spinner would look broken. Let it step slowly instead. */
   .st.go {
     animation: turn 2.4s steps(8) infinite !important;
   }

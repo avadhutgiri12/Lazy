@@ -1,42 +1,88 @@
+/* Lazy Safety Guard Approval Dialog — Obsidian × Acid-Lime (Screen 06) */
 main {
-  border-radius: var(--radius-sheet);
+  background: var(--color-obsidian);
+  border-radius: 28px;
+  box-shadow:
+    inset 0 0 0 1px var(--color-line),
+    0 28px 68px -18px rgba(0, 0, 0, 0.58);
   overflow: hidden;
-  width: 352px;
+  width: 376px;
 }
 header {
   align-items: center;
+  border-bottom: 1px solid var(--color-line);
   display: flex;
-  gap: 9px;
-  height: 42px;
-  padding: 0 6px 0 7px;
+  gap: 10px;
+  height: 48px;
+  padding: 0 10px 0 16px;
 }
-header img {
-  border-radius: var(--radius-small);
-  height: 28px;
-  width: 28px;
+.dot-wait {
+  background: var(--color-primary);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--color-glow);
+  flex: none;
+  height: 10px;
+  width: 10px;
 }
 #waiting {
   flex: 1;
+  font-size: 13px;
+  font-weight: 700;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 #wave {
-  height: 26px;
+  height: 24px;
   width: 56px;
 }
+.bar-progress {
+  background: var(--color-obsidian-3);
+  height: 3px;
+}
+.bar-progress i {
+  animation: countdown 24s linear forwards;
+  background: var(--color-primary);
+  display: block;
+  height: 100%;
+  width: 100%;
+}
+@keyframes countdown {
+  from {
+    width: 100%;
+  }
+  to {
+    width: 0%;
+  }
+}
 section {
-  padding: 4px 16px 16px;
+  padding: 18px 18px 16px;
+}
+#title {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  margin-bottom: 8px;
 }
 #details {
-  max-height: 160px;
+  background: var(--color-obsidian-2);
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  color: var(--color-text-2);
+  font-family: var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
+  margin: 0 0 14px;
+  max-height: 150px;
   overflow: auto;
+  padding: 10px 12px;
   white-space: pre-wrap;
 }
 #picture {
-  background: var(--color-well);
-  border-radius: var(--radius-tile);
-  height: 104px;
+  background: #141413;
+  border-radius: 16px;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  height: 108px;
   margin-bottom: 14px;
   overflow: hidden;
   position: relative;
@@ -51,19 +97,76 @@ section {
   object-fit: contain;
 }
 #ring {
-  border: 3px solid var(--color-sky);
-  border-radius: var(--radius-control);
-  box-shadow: 0 0 0 2px var(--color-primary);
-  height: 40px;
+  border: 3px solid var(--color-primary);
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 3px #0c0c0c,
+    0 0 22px var(--color-glow);
+  height: 42px;
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 40px;
+  width: 42px;
+}
+.two .btn {
+  min-height: 40px;
 }
 #how {
-  color: var(--color-text-2);
-  font-size: var(--size-caption);
-  padding-top: 12px;
+  color: var(--color-text-3);
+  font-size: 11px;
+  padding-top: 11px;
+  text-align: center;
 }
 #how:empty {
   display: none;
+}
+/* Mandatory Safety Floor light card (executables / file overwrites) */
+main.floor {
+  background: #ffffff;
+  box-shadow:
+    inset 0 0 0 1.5px #dcdcd4,
+    0 28px 68px -18px rgba(0, 0, 0, 0.36);
+  color: #0c0c0c;
+}
+main.floor header {
+  border-bottom-color: #ecece6;
+}
+main.floor .dot-wait {
+  background: #ff5a52;
+  box-shadow: 0 0 10px rgba(255, 90, 82, 0.45);
+}
+main.floor .bar-progress {
+  background: #ecece6;
+}
+main.floor .bar-progress i {
+  background: #ff5a52;
+}
+main.floor #details {
+  background: #f2f2ed;
+  box-shadow: none;
+  color: #262622;
+}
+main.floor #floor-note {
+  background: #fee2e2;
+  border-radius: 12px;
+  color: #b91c1c;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 14px;
+  padding: 9px 12px;
+}
+main.floor .btn.sec {
+  background: #efefeb;
+  color: #0c0c0c;
+}
+main.floor .btn.pri {
+  background: #0c0c0c;
+  color: #ffffff;
+}
+main.floor .rnd.stop {
+  background: #0c0c0c;
+  color: #ff5a52;
+}
+main.floor #how {
+  color: #6e6e68;
 }

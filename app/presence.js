@@ -12,7 +12,7 @@ const { everywhere } = require("./visibility");
 
 const mac = process.platform === "darwin";
 const win = process.platform === "win32";
-const width = 250;
+const width = 264;
 
 // The entries that make sense right now, in the order people look for them:
 // what needs fixing, Stop, then everything else.
@@ -40,12 +40,18 @@ function entries({
         ? { id: "stop", label: tr("Stop listening") }
         : { id: "listen", label: tr("Start listening") },
     );
+  if (settings)
+    list.push({
+      id: "workspace",
+      label: tr("Open Workspace"),
+      hint: "↗",
+    });
   list.push({ line: true });
   if (settings)
     list.push({
       id: "settings",
       label: tr("Settings…"),
-      hint: mac ? "⌘ ," : "",
+      hint: mac ? "⌘ ," : "Ctrl+,",
     });
   if (updates)
     list.push({

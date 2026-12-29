@@ -35,8 +35,8 @@ function drawWave(canvas, level, time) {
   context.clearRect(0, 0, width, height);
   const base = height - 1.5;
   for (const [name, alpha, pace, stretch] of [
-    ["--color-ice", 0.35, 1.7, 1.12],
-    ["--color-text", 0.95, 1, 0.85],
+    ["--color-primary", 0.35, 1.7, 1.12],
+    ["--color-primary", 0.96, 1, 0.85],
   ]) {
     context.beginPath();
     context.moveTo(0, base);

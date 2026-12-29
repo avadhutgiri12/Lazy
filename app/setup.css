@@ -1,16 +1,15 @@
-/* Setup, the drag helper and the practice panel. See design/COMPONENTS.md. */
+/* Setup Wizard — Warm Stone × Obsidian × Acid-Lime (Screen 05) */
 #win {
-  border-radius: var(--radius-window);
+  background: var(--color-canvas);
+  border-radius: 28px;
+  color: var(--color-on-light);
   height: 596px;
   overflow: hidden;
   position: relative;
   width: 720px;
 }
 #sky {
-  background: linear-gradient(
-    var(--color-surface-top),
-    var(--color-surface-bottom)
-  );
+  background: var(--color-stone);
   height: 100%;
   inset: 0;
   position: absolute;
@@ -18,10 +17,11 @@
 }
 #scrim {
   background: linear-gradient(
-    transparent 45%,
-    color-mix(in srgb, var(--color-surface-bottom) 78%, transparent) 88%
+    transparent 55%,
+    rgba(230, 230, 224, 0.72) 100%
   );
   inset: 0;
+  pointer-events: none;
   position: absolute;
   transition: opacity var(--motion-arrive);
 }
@@ -30,7 +30,7 @@
 }
 #win::after {
   border-radius: inherit;
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  box-shadow: inset 0 0 0 1px var(--color-line-light);
   content: "";
   inset: 0;
   pointer-events: none;
@@ -44,105 +44,109 @@
 }
 #close {
   -webkit-app-region: no-drag;
-  background: var(--color-fill);
+  background: #ffffff;
   border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--color-line-light);
+  color: var(--color-on-light);
   display: grid;
-  height: 24px;
-  left: 15px;
+  height: 28px;
+  left: 16px;
   place-items: center;
   position: absolute;
-  top: 15px;
-  width: 24px;
+  top: 14px;
+  width: 28px;
 }
 #close svg {
-  opacity: 0.85;
   width: 14px;
 }
 #close:hover {
-  background: var(--color-fill-hover);
+  background: var(--color-obsidian);
+  color: #ffffff;
 }
 .win #close {
-  background: none;
-  border-radius: 0 var(--radius-window) 0 0;
-  height: 34px;
+  background: #ffffff;
+  border-radius: 50%;
+  height: 30px;
   left: auto;
-  right: 0;
-  top: 0;
-  width: 46px;
+  right: 14px;
+  top: 14px;
+  width: 30px;
 }
 .win #close:hover {
-  background: var(--color-fill-hover);
+  background: var(--color-obsidian);
+  color: #ffffff;
 }
 
-/* Altimeter */
+/* Minimal Stone + Lime Milestone Rail */
 #rail {
   height: 368px;
-  left: 20px;
+  left: 22px;
   pointer-events: none;
   position: absolute;
   top: 112px;
-  width: 20px;
+  width: 18px;
 }
 #rail i {
-  background: var(--color-primary);
-  height: 1.5px;
+  background: #c8c8c0;
+  border-radius: 999px;
+  height: 3px;
   left: 0;
-  opacity: 0.3;
   position: absolute;
   width: 7px;
 }
 #rail .tall {
-  opacity: 0.6;
-  width: 13px;
+  background: #8e8e86;
+  width: 12px;
 }
 #rail .done {
-  opacity: 1;
+  background: var(--color-obsidian);
 }
 #rail #needle {
-  height: 2.5px;
-  opacity: 1;
+  background: var(--color-primary);
+  box-shadow: 0 0 0 2px var(--color-obsidian);
+  height: 6px;
+  top: 0;
   transition: top var(--motion-climb) var(--ease-out);
-  width: 20px;
+  width: 18px;
 }
 
-/* Words arrive one after the other, heading first. */
 @keyframes arrive {
   from {
     opacity: 0;
-    transform: translateY(16px);
+    transform: translateY(14px);
   }
 }
 .in {
   animation: arrive var(--motion-arrive) var(--ease-out) both;
 }
 .d1 {
-  animation-delay: 70ms;
+  animation-delay: 60ms;
 }
 .d2 {
-  animation-delay: 140ms;
+  animation-delay: 120ms;
 }
 .d3 {
-  animation-delay: 210ms;
+  animation-delay: 180ms;
 }
-/* Focus moves here so screen readers say where you are. It isn't a control,
-   so nothing is drawn around it. */
 h1:focus,
 h1:focus-visible {
   outline: none;
 }
 h1 {
+  color: var(--color-on-light);
   font-size: var(--size-display);
-  font-weight: 640;
-  letter-spacing: -0.026em;
+  font-weight: 800;
+  letter-spacing: -0.03em;
   line-height: 1.08;
   text-wrap: balance;
 }
 .sub {
-  color: var(--color-text-2);
+  color: var(--color-on-light-2);
   font-size: var(--size-lead);
+  font-weight: 500;
   line-height: 1.45;
   margin-top: 10px;
-  max-width: 30em;
+  max-width: 32em;
   text-wrap: pretty;
 }
 .copy {
@@ -155,50 +159,60 @@ h1 {
   bottom: auto;
   top: 56px;
 }
-.bright .copy h1 {
-  color: var(--color-on-light);
-}
-.bright .copy .sub {
-  color: var(--color-on-light-2);
-}
 .foot {
   align-items: center;
   bottom: 24px;
   display: flex;
-  gap: 22px;
-  left: 20px;
+  gap: 18px;
+  left: 24px;
   position: absolute;
-  right: 28px;
+  right: 32px;
 }
 .foot .gap {
   flex: 1;
 }
 .foot .btn {
-  box-shadow: 0 10px 26px -10px var(--color-glow);
-  font-size: var(--size-body);
-  min-height: 42px;
-  padding: 8px 22px;
+  font-size: 14px;
+  font-weight: 700;
+  min-height: 44px;
+  padding: 8px 24px;
+}
+.foot .btn.pri {
+  background: var(--color-obsidian);
+  color: #ffffff;
+}
+.foot .btn.pri:hover {
+  background: #232320;
+}
+.foot .btn.sec {
+  background: #ffffff;
+  box-shadow: inset 0 0 0 1px var(--color-line-light);
+  color: var(--color-on-light);
+}
+.foot .btn.sec:hover {
+  background: var(--color-stone-2);
 }
 .foot .btn:disabled {
-  box-shadow: none;
+  background: #dcdcd4;
+  color: #8e8e86;
 }
-.bright .foot .btn.pri {
-  background: var(--color-accent);
-  color: var(--color-text);
+.foot .link {
+  color: var(--color-on-light-2);
+}
+.foot .link:hover {
+  color: var(--color-on-light);
 }
 .rnd.back {
-  height: 38px;
-  width: 38px;
+  background: #e5e5df;
+  color: var(--color-on-light);
+  height: 40px;
+  width: 40px;
+}
+.rnd.back:hover {
+  background: #d5d5cd;
 }
 .rnd.back svg {
   width: 18px;
-}
-.win .rnd.back {
-  border-radius: var(--radius-pill);
-}
-.bright .rnd.back {
-  background: color-mix(in srgb, var(--color-on-light) 12%, transparent);
-  color: var(--color-on-light);
 }
 .stage {
   display: grid;
@@ -210,43 +224,46 @@ h1 {
   top: 50px;
 }
 
-/* The bar, as it looks on the desktop */
+/* Sample floating command bar preview */
 .sample {
   align-items: center;
-  border-radius: var(--radius-sheet);
+  background: var(--color-obsidian);
+  border-radius: 999px;
+  box-shadow: 0 22px 48px -14px rgba(0, 0, 0, 0.35);
+  color: #ffffff;
   display: flex;
-  gap: 9px;
-  height: 46px;
+  gap: 10px;
+  height: 50px;
   padding: 0 8px 0 9px;
-  width: 372px;
+  width: 390px;
 }
 .sample img {
-  border-radius: var(--radius-small);
-  height: 30px;
-  width: 30px;
+  background: #ffffff;
+  border-radius: 10px;
+  height: 32px;
+  padding: 4px;
+  width: 32px;
 }
 .sample span {
   flex: 1;
-  font-size: var(--size-body);
+  font-size: 14px;
+  font-weight: 500;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 .sample canvas {
   height: 26px;
-  width: 64px;
+  width: 68px;
 }
 
-/* Microphone */
+/* Microphone hero circle */
 .micbig {
   animation: call 2.2s ease-out infinite;
-  background: linear-gradient(
-    160deg,
-    var(--color-ice),
-    var(--color-sky) 55%,
-    var(--color-indigo)
-  );
+  background: var(--color-primary);
   border-radius: 50%;
+  box-shadow: 0 18px 40px -12px rgba(12, 12, 12, 0.25);
+  color: var(--color-on-light);
   display: grid;
   height: 112px;
   place-items: center;
@@ -258,48 +275,48 @@ h1 {
   transform: scale(1.05);
 }
 .micbig svg {
-  width: 46px;
+  width: 44px;
 }
 @keyframes call {
   from {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-ice) 50%, transparent);
+    box-shadow: 0 0 0 0 rgba(196, 255, 62, 0.65);
   }
   70%,
   to {
-    box-shadow: 0 0 0 46px transparent;
+    box-shadow: 0 0 0 42px transparent;
   }
 }
 .micbig.no {
   animation: none;
-  background: var(--color-off);
-  box-shadow: 0 0 0 12px var(--color-fill);
+  background: #d5d5cd;
+  color: var(--color-on-light);
 }
 .micbig.no::after {
-  background: var(--color-primary);
-  border-radius: var(--radius-small);
-  box-shadow: 0 0 0 4px var(--color-off);
+  background: var(--color-obsidian);
+  border-radius: 999px;
   content: "";
   height: 5px;
   position: absolute;
   transform: rotate(45deg);
-  width: 62px;
+  width: 60px;
 }
 
-/* Things to say */
+/* Things to say card */
 .paper {
-  background: var(--color-primary);
-  border-radius: var(--radius-tile);
-  box-shadow: 0 30px 60px -20px var(--color-shadow);
+  background: #ffffff;
+  border-radius: 26px;
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-light),
+    0 24px 50px -20px rgba(0, 0, 0, 0.14);
   color: var(--color-on-light);
   display: block;
   overflow: hidden;
 }
 .paper h2 {
-  border-bottom: 1px solid
-    color-mix(in srgb, var(--color-on-light) 10%, transparent);
-  font-size: var(--size-lead);
-  font-weight: 640;
-  padding: 13px 20px;
+  border-bottom: 1px solid #ecece6;
+  font-size: 15px;
+  font-weight: 800;
+  padding: 14px 20px;
 }
 .paper .roll {
   height: 282px;
@@ -315,41 +332,43 @@ h1 {
   padding: 13px 20px;
 }
 .say svg {
-  border-radius: var(--radius-control);
+  border-radius: 14px;
   flex: none;
   height: 72px;
   width: 118px;
 }
 .say b {
-  font-size: var(--size-lead);
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
 }
 .say p {
   color: var(--color-on-light-2);
-  font-size: var(--size-caption);
-  margin-top: 1px;
+  font-size: 12px;
+  margin-top: 2px;
 }
 
-/* Four ways to connect an AI */
+/* Four ways to connect an AI — Acid-Lime ChatGPT Hero + White Squircles (Screen 05) */
 .ways {
   display: grid;
-  gap: 12px;
-  grid-template-columns: 1.12fr 1fr;
+  gap: 14px;
+  grid-template-columns: 1.15fr 1fr;
   grid-template-rows: repeat(3, 1fr);
-  height: 322px;
+  height: 326px;
   left: 72px;
   position: absolute;
   right: 40px;
-  top: 172px;
+  top: 170px;
 }
 .way {
   align-items: center;
-  background: color-mix(in srgb, var(--color-surface-solid) 76%, transparent);
-  border-radius: var(--radius-card);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow: inset 0 0 0 1px var(--color-line-light);
+  color: var(--color-on-light);
   display: flex;
   gap: 16px;
-  padding: 12px 18px;
+  padding: 14px 20px;
   text-align: left;
   transition:
     box-shadow var(--motion-quick),
@@ -357,115 +376,171 @@ h1 {
 }
 .way:hover {
   box-shadow:
-    inset 0 0 0 1.5px var(--color-ice),
-    0 26px 44px -18px var(--color-shadow);
-  transform: translateY(-3px);
+    inset 0 0 0 2px var(--color-obsidian),
+    0 20px 36px -18px rgba(0, 0, 0, 0.22);
+  transform: translateY(-2px);
 }
 .way svg {
-  color: var(--color-ice);
+  background: #f0f0eb;
+  border-radius: 12px;
+  color: var(--color-on-light);
   flex: none;
-  width: 26px;
+  height: 40px;
+  padding: 9px;
+  width: 40px;
 }
 .way strong {
   display: block;
-  font-size: var(--size-heading);
-  font-weight: 630;
-  letter-spacing: -0.015em;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
   line-height: 1.25;
 }
 .way small {
-  color: var(--color-text-2);
+  color: var(--color-on-light-2);
   display: block;
-  font-size: var(--size-caption);
-  line-height: 1.4;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.38;
   margin-top: 2px;
 }
 .way.big {
   align-items: flex-start;
-  background: linear-gradient(
-    165deg,
-    var(--color-sky),
-    var(--color-accent) 55%,
-    var(--color-indigo)
-  );
+  background: var(--color-primary);
+  box-shadow: 0 22px 44px -20px rgba(12, 12, 12, 0.25);
+  color: var(--color-on-light);
   flex-direction: column;
   grid-row: 1 / 4;
   padding: 26px;
-}
-.way.big > svg {
-  color: var(--color-text);
-  margin-bottom: auto;
-  width: 34px;
-}
-.way.big strong {
-  font-size: var(--size-title);
-  letter-spacing: -0.022em;
-}
-.way.big small {
-  color: var(--color-text);
-  font-size: var(--size-body);
-  margin-top: 4px;
-}
-.way em {
-  background: var(--color-fill-hover);
-  border-radius: var(--radius-card);
-  font-size: var(--size-caption);
-  font-style: normal;
-  font-weight: 620;
-  padding: 5px 11px;
-  position: absolute;
-  right: 20px;
-  top: 24px;
-}
-.way.big {
   position: relative;
 }
+.way.big:hover {
+  background: var(--color-primary-hover);
+  box-shadow:
+    inset 0 0 0 2px var(--color-obsidian),
+    0 24px 48px -18px rgba(0, 0, 0, 0.28);
+}
+.way.big > svg {
+  background: var(--color-obsidian);
+  border-radius: 14px;
+  color: var(--color-primary);
+  height: 48px;
+  margin-bottom: auto;
+  padding: 11px;
+  width: 48px;
+}
+.way.big strong {
+  font-size: 26px;
+  letter-spacing: -0.03em;
+}
+.way.big small {
+  color: rgba(12, 12, 12, 0.72);
+  font-size: 13.5px;
+  font-weight: 500;
+  margin-top: 6px;
+}
+.way em {
+  background: var(--color-obsidian);
+  border-radius: 999px;
+  color: #ffffff;
+  font-size: 10px;
+  font-style: normal;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 5px 11px;
+  position: absolute;
+  right: 22px;
+  text-transform: uppercase;
+  top: 26px;
+}
 
-/* Cards */
+/* Setup Cards */
 .card {
-  background: color-mix(in srgb, var(--color-surface-solid) 80%, transparent);
-  border-radius: var(--radius-sheet);
-  box-shadow: inset 0 0 0 1px var(--color-line);
+  background: #ffffff;
+  border-radius: 26px;
+  box-shadow: inset 0 0 0 1px var(--color-line-light);
+  color: var(--color-on-light);
   left: 72px;
   max-height: 336px;
   overflow: auto;
-  padding: 10px 24px;
+  padding: 12px 24px;
   position: absolute;
   right: 40px;
-  top: 176px;
+  top: 174px;
 }
 .card .ln {
-  font-size: var(--size-body);
-  gap: 15px;
-  padding-bottom: 15px;
-  padding-top: 15px;
+  font-size: 14px;
+  font-weight: 600;
+  gap: 14px;
+  padding-bottom: 14px;
+  padding-top: 14px;
+}
+.card .ln + .ln::before {
+  background: #ecece6;
+}
+.card .ln small {
+  color: var(--color-on-light-2);
+}
+.card .ln .r {
+  color: var(--color-on-light-2);
+}
+.card button.ln:hover:not(:disabled) {
+  background: var(--color-stone);
 }
 .card .st {
+  box-shadow: inset 0 0 0 1.5px #c8c8c0;
   height: 24px;
   width: 24px;
 }
+.card .st.ok {
+  background: var(--color-obsidian);
+  box-shadow: none;
+}
+.card .st.ok::after {
+  border-color: var(--color-primary);
+}
+.card .st.go {
+  background: conic-gradient(var(--color-obsidian), transparent);
+}
+.card .btn.sec {
+  background: var(--color-stone-2);
+  color: var(--color-on-light);
+}
+.card .btn.sec:hover {
+  background: #d9d9d1;
+}
 .card.large .ln {
-  font-size: var(--size-heading);
-  font-weight: 600;
-  padding-bottom: 20px;
-  padding-top: 20px;
+  font-size: 16px;
+  font-weight: 700;
+  padding-bottom: 18px;
+  padding-top: 18px;
 }
 .card.large .ln small {
-  font-weight: 400;
+  font-weight: 500;
 }
 .card.large .st {
-  height: 30px;
-  width: 30px;
+  height: 28px;
+  width: 28px;
 }
 .card .field {
-  height: 52px;
+  background: var(--color-stone);
+  box-shadow: inset 0 0 0 1px var(--color-line-light);
+  color: var(--color-on-light);
+  height: 50px;
   margin-top: 12px;
-  padding: 0 18px;
+  padding: 0 16px;
+}
+.card .field::placeholder {
+  color: #8e8e86;
+}
+.card .field:focus {
+  box-shadow: inset 0 0 0 2px var(--color-obsidian);
 }
 .card .keyw .field {
-  padding-right: 180px;
+  padding-right: 170px;
 }
 .card .keyw .tag {
+  color: var(--color-on-light);
   top: 12px;
 }
 .card .keyw .st {
@@ -476,8 +551,26 @@ h1 {
   height: 44px;
   margin-top: 10px;
 }
+.card .md {
+  background: var(--color-stone);
+  box-shadow: inset 0 0 0 1px var(--color-line-light);
+  color: var(--color-on-light);
+}
+.card .md small {
+  color: var(--color-on-light-2);
+}
+.card .md[aria-checked="true"] {
+  background: var(--color-obsidian);
+  color: #ffffff;
+}
+.card .md[aria-checked="true"] small {
+  color: #c8c8c0;
+}
+.card .tip {
+  color: var(--color-on-light-2);
+}
 
-/* Key caps you can press */
+/* Crisp White Keycaps */
 .keys {
   align-items: center;
   display: flex;
@@ -489,21 +582,17 @@ h1 {
   top: 96px;
 }
 .kc {
-  background: linear-gradient(
-    175deg,
-    var(--color-primary),
-    var(--color-key-face)
-  );
-  border-radius: var(--radius-sheet);
+  background: #ffffff;
+  border-radius: 22px;
   box-shadow:
-    0 14px 0 var(--color-key-side),
-    0 40px 50px -8px var(--color-shadow);
+    0 12px 0 #d5d5cd,
+    0 28px 40px -16px rgba(0, 0, 0, 0.2);
   color: var(--color-on-light);
   display: flex;
   flex: 1;
   flex-direction: column;
-  font-size: var(--size-heading);
-  font-weight: 560;
+  font-size: 16px;
+  font-weight: 700;
   height: 132px;
   justify-content: space-between;
   max-width: 170px;
@@ -518,31 +607,39 @@ h1 {
   max-width: none;
 }
 .kc span {
-  font-size: var(--size-title);
+  font-size: 24px;
+  font-weight: 800;
   line-height: 1;
 }
 .kc.down {
+  background: var(--color-primary);
   box-shadow:
-    0 3px 0 var(--color-key-side),
-    0 0 70px var(--color-glow);
-  transform: translateY(11px);
+    0 3px 0 #9cc92d,
+    0 0 36px rgba(196, 255, 62, 0.5);
+  transform: translateY(9px);
 }
 
-/* Ready */
+/* Ready State */
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(240px) scale(0.8);
+    transform: translateY(180px) scale(0.85);
   }
 }
 .logo {
   animation: rise var(--motion-climb) var(--ease-out) both;
-  border-radius: 25%;
-  height: 104px;
-  left: 68px;
+  background: #ffffff;
+  border-radius: 24px;
+  box-shadow:
+    inset 0 0 0 1px var(--color-line-light),
+    0 20px 44px -16px rgba(0, 0, 0, 0.16);
+  height: 100px;
+  left: 72px;
+  object-fit: contain;
+  padding: 14px;
   position: absolute;
-  top: 74px;
-  width: 104px;
+  top: 72px;
+  width: 100px;
 }
 .sum {
   display: flex;
@@ -555,18 +652,19 @@ h1 {
 }
 .sum > * {
   align-items: center;
-  background: color-mix(in srgb, var(--color-primary) 76%, transparent);
-  border-radius: var(--radius-card);
+  background: #ffffff;
+  border-radius: 999px;
+  box-shadow: inset 0 0 0 1px var(--color-line-light);
   color: var(--color-on-light);
   display: flex;
-  font-size: var(--size-label);
-  font-weight: 570;
+  font-size: 13px;
+  font-weight: 650;
   gap: 8px;
   min-height: 38px;
   padding: 7px 16px 7px 11px;
 }
 .sum button {
-  background: color-mix(in srgb, var(--color-warn) 30%, var(--color-primary));
+  background: var(--color-primary);
 }
 .sum u {
   text-underline-offset: 3px;
@@ -575,38 +673,38 @@ h1 {
   align-items: center;
   color: var(--color-on-light);
   display: flex;
-  font-size: var(--size-label);
-  font-weight: 550;
+  font-size: 13.5px;
+  font-weight: 600;
   gap: 10px;
   min-height: 38px;
 }
 
-/* Dots for where you are in a short series */
 .pips {
   display: flex;
   gap: 6px;
 }
 .pips i {
-  background: var(--color-fill-hover);
+  background: #d5d5cd;
   border-radius: 50%;
   height: 7px;
   width: 7px;
 }
 .pips .now {
-  background: var(--color-primary);
+  background: var(--color-obsidian);
 }
 
-/* The tile to drag into System Settings */
 #helper {
   align-items: center;
-  border-radius: var(--radius-window);
+  background: var(--color-obsidian);
+  border-radius: 24px;
+  color: #ffffff;
   display: flex;
   gap: 18px;
   height: 100vh;
   padding: 16px 18px;
 }
 #tile {
-  border-radius: var(--radius-card);
+  border-radius: 18px;
   cursor: grab;
   flex: none;
 }
@@ -619,32 +717,35 @@ h1 {
   transform: scale(1.04);
 }
 #helper b {
-  font-size: var(--size-heading);
-  font-weight: 630;
-  letter-spacing: -0.015em;
+  font-size: 16px;
+  font-weight: 700;
 }
 #helper p {
   color: var(--color-text-2);
-  font-size: var(--size-caption);
+  font-size: 12px;
   line-height: 1.4;
   margin-top: 2px;
 }
 #helper .link {
+  color: var(--color-primary);
   margin-left: auto;
   white-space: nowrap;
 }
 
-/* Practice, on the real desktop */
 #coach {
-  border-radius: var(--radius-window);
+  background: var(--color-obsidian);
+  border-radius: 24px;
+  color: #ffffff;
   padding: 20px 22px 18px 26px;
   zoom: min(1, 100vw / 320px);
 }
 #coach h1 {
-  font-size: var(--size-title);
+  color: #ffffff;
+  font-size: 22px;
 }
 #coach .sub {
-  font-size: var(--size-body);
+  color: var(--color-text-2);
+  font-size: 13.5px;
   margin-top: 5px;
   max-width: none;
 }
@@ -658,8 +759,11 @@ h1 {
 #row .pips {
   margin-right: auto;
 }
+#row .pips .now {
+  background: var(--color-primary);
+}
 #row .btn {
-  font-size: var(--size-body);
-  min-height: 42px;
-  padding: 8px 22px;
+  font-size: 13.5px;
+  min-height: 40px;
+  padding: 8px 20px;
 }

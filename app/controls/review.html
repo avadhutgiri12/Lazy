@@ -13,13 +13,14 @@
   </head>
   <body>
     <main
+      id="card"
       class="surface"
       role="alertdialog"
       aria-labelledby="title"
       aria-describedby="details"
     >
       <header>
-        <img alt="" src="../../assets/icon.png" />
+        <span class="dot-wait"></span>
         <span id="waiting"></span>
         <canvas id="wave" hidden></canvas>
         <button id="stop" class="rnd stop" type="button">
@@ -35,9 +36,13 @@
           </svg>
         </button>
       </header>
+      <div class="bar-progress"><i></i></div>
       <section>
         <h1 id="title" class="sh" dir="auto"></h1>
         <p id="details" class="sp2" dir="auto" tabindex="0"></p>
+        <div id="floor-note" hidden>
+          Physical click required — voice approval disabled for this action.
+        </div>
         <div id="picture" hidden>
           <img id="preview" alt="" /><i id="ring" hidden></i>
         </div>

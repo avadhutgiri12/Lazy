@@ -6,6 +6,8 @@ let practice = "";
 const lastBarButton = () => ($("go").hidden ? $("gear") : $("go"));
 const wave = new Wave($("wave"));
 closeReply.append(draw("close"));
+$("workspace").append(draw("grid"));
+$("workspace").onclick = () => sky.invoke("openWorkspace", "workspace").catch(fail);
 $("go").append(draw("mic"));
 $("stop").append(draw("stop"));
 
@@ -35,23 +37,21 @@ video.muted = true;
 
 // The window is transparent, so it must never be larger than what is drawn.
 // Grow it before the bar grows and shrink it after, or the edges are cut off.
-let size = { width: 240, height: 42 },
+let size = { width: 268, height: 48 },
   shrink;
 const measure = document.createElement("canvas").getContext("2d");
 function wantedWidth() {
-  if (!$("sheet").hidden || !$("settings").hidden) return 352;
-  // Pointing at the bar shows Settings in the field's room. Growing from the
-  // center would move the microphone out from under the pointer.
-  if (mode === "idle" && (!hint || input.value)) return input.value ? 320 : 240;
-  if (mode === "listening" && !said) return 190;
+  if (!$("sheet").hidden || !$("settings").hidden) return 388;
+  if (mode === "idle" && (!hint || input.value)) return input.value ? 348 : 268;
+  if (mode === "listening" && !said) return 216;
   const style = getComputedStyle(input);
   measure.font = style.font || style.fontSize + " sans-serif";
-  const extra = { listening: 180, paused: 88 + $("carry").offsetWidth };
+  const extra = { listening: 196, paused: 108 + $("carry").offsetWidth };
   return Math.min(
-    400,
+    440,
     Math.max(
-      220,
-      Math.ceil(measure.measureText(said || hint).width) + (extra[mode] || 118),
+      244,
+      Math.ceil(measure.measureText(said || hint).width) + (extra[mode] || 146),
     ),
   );
 }
@@ -94,6 +94,8 @@ function refresh() {
     idle && (over || typed || !$("settings").hidden),
   );
   panel.classList.toggle("listening", mode === "listening");
+  panel.classList.toggle("working", mode === "working");
+  panel.classList.toggle("paused", mode === "paused");
   panel.classList.toggle("heard", mode === "listening" && !!said);
   // An input method such as Korean only works in a field that has the
   // keyboard. While typing is possible the field is there, only unseen.
@@ -116,6 +118,7 @@ function refresh() {
   $("words").textContent = said;
   $("rec").hidden = !recording;
   $("wave").hidden = mode !== "listening";
+  $("workspace").hidden = !idle || !!prefs?.wayland;
   $("gear").hidden = !idle || !!prefs?.wayland;
   const open = !$("settings").hidden;
   $("gear").replaceChildren(draw(open ? "close" : "gear"));
@@ -366,6 +369,14 @@ $("gear").onfocus = () => {
   refresh();
 };
 $("gear").onblur = () => {
+  over = panel.matches(":hover");
+  refresh();
+};
+$("workspace").onfocus = () => {
+  over = true;
+  refresh();
+};
+$("workspace").onblur = () => {
   over = panel.matches(":hover");
   refresh();
 };
@@ -959,26 +970,69 @@ sky.on("ui", async (name, data) => {
         sheet.hidden = false;
         sheet.dataset.kind = "task";
         const items = data.steps.map((s) => {
+          const isRunning = s.status === "in_progress";
           const stClass =
             s.status === "done"
               ? "st ok"
-              : s.status === "in_progress"
+              : isRunning
                 ? "st go"
                 : s.status === "blocked"
                   ? "st no"
                   : "st";
+          const tag =
+            s.status === "done"
+              ? "done"
+              : isRunning
+                ? "running"
+                : s.status === "blocked"
+                  ? "blocked"
+                  : "next";
           return h(
-            "div.task-item",
+            "div.task-item" + (isRunning ? ".active" : ""),
             null,
             h("span", { className: stClass }),
             h("span.task-title", null, s.title),
+            h("span.task-tag", null, tag),
           );
         });
-        const meta = `${data.doneCount}/${data.totalCount} steps` +
-          (data.fileCount ? ` · ${data.fileCount} file${data.fileCount === 1 ? "" : "s"}` : "");
+        const files = Array.isArray(data.files) ? data.files.slice(-2) : [];
+        const fileCards = files.length
+          ? h(
+              "div.task-files",
+              null,
+              ...files.map((f) => {
+                const raw = typeof f === "string" ? f : f.path || f.name || "file";
+                const name = raw.split(/[\\/]/).pop() || raw;
+                const dot = name.lastIndexOf(".");
+                const ext = dot > 0 ? name.slice(dot + 1, dot + 6) : "file";
+                return h(
+                  "div.task-file",
+                  { title: raw },
+                  h("span.task-file-ext", null, ext),
+                  h("span.task-file-name", null, name),
+                );
+              }),
+            )
+          : null;
         sheet.replaceChildren(
-          h("div.task-meta", null, meta),
+          h(
+            "div.sum-head",
+            null,
+            h("h3", null, tr("Summary")),
+            h("span.sum-badge", null, `${data.doneCount} / ${data.totalCount} DONE`),
+          ),
+          data.goal && h("p.task-goal", { dir: "auto" }, data.goal),
           h("div.task-list", null, ...items),
+          fileCards,
+          h(
+            "div.task-foot",
+            null,
+            h(
+              "button.task-open-ws",
+              { onclick: () => sky.invoke("openWorkspace", "timeline").catch(fail) },
+              tr("Open Timeline ↗"),
+            ),
+          ),
         );
         fit();
       }

@@ -158,6 +158,7 @@ const browser = createBrowser({
     if (rec?.state === "completed") {
       planner.registerFile({ path: rec.path, kind: "file", bytes: rec.receivedBytes || rec.totalBytes || 0, sourceUrl: rec.url });
       ui("task", planner.view());
+      pushWorkspace();
     }
   },
 });
@@ -1063,6 +1064,132 @@ function openSetup(step) {
   return setup.open(step);
 }
 handle("openSetup", openSetup);
+// Workspace & Multi-Step Timeline dashboard window.
+let workspaceWin = null;
+const fromWorkspace = (event) =>
+  workspaceWin &&
+  !workspaceWin.isDestroyed() &&
+  event.sender === workspaceWin.webContents &&
+  event.senderFrame === workspaceWin.webContents.mainFrame;
+function readRecentTasksFull() {
+  const dir = path.join(app.getPath("userData"), "tasks");
+  if (!fs.existsSync(dir)) return [];
+  const out = [];
+  for (const f of fs.readdirSync(dir)) {
+    if (!/^task_[a-z0-9-]+\.json$/i.test(f)) continue;
+    try {
+      const data = JSON.parse(fs.readFileSync(path.join(dir, f), "utf8"));
+      if (data?.id) out.push(data);
+    } catch {}
+  }
+  return out
+    .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+    .slice(0, 12);
+}
+function workspaceState(openTab) {
+  const tasks = readRecentTasksFull();
+  return {
+    tasks,
+    activeTask: planner.getActive(),
+    appCount: appIndex.list().length,
+    browserMode: config.browserMode || "auto",
+    provider: provider() || config.provider || "chatgpt",
+    status: doingNow || (busy ? tr("Working") : tr("Ready")),
+    busy: !!busy,
+    ...(openTab ? { openTab } : {}),
+  };
+}
+function pushWorkspace(openTab) {
+  if (!workspaceWin || workspaceWin.isDestroyed()) return;
+  try {
+    workspaceWin.webContents.send("workspace:update", workspaceState(openTab));
+  } catch {}
+}
+function openWorkspace(tab = "workspace") {
+  const targetTab = ["workspace", "timeline", "notes", "files"].includes(tab)
+    ? tab
+    : "workspace";
+  if (workspaceWin && !workspaceWin.isDestroyed()) {
+    if (workspaceWin.isMinimized()) workspaceWin.restore();
+    workspaceWin.show();
+    workspaceWin.focus();
+    pushWorkspace(targetTab);
+    return;
+  }
+  workspaceWin = new BrowserWindow({
+    width: 1120,
+    height: 740,
+    minWidth: 940,
+    minHeight: 600,
+    frame: false,
+    transparent: true,
+    resizable: true,
+    hasShadow: true,
+    show: false,
+    title: "Lazy — Workspace",
+    icon: path.join(__dirname, "../assets/icon.png"),
+    webPreferences: {
+      preload: path.join(__dirname, "workspace-preload.js"),
+      sandbox: true,
+      contextIsolation: true,
+    },
+  });
+  workspaceWin.webContents.setWindowOpenHandler(() => ({ action: "deny" }));
+  workspaceWin.webContents.on("will-navigate", (e) => e.preventDefault());
+  workspaceWin.on("closed", () => {
+    workspaceWin = null;
+  });
+  workspaceWin.once("ready-to-show", () => {
+    if (workspaceWin && !workspaceWin.isDestroyed()) {
+      workspaceWin.show();
+      pushWorkspace(targetTab);
+    }
+  });
+  workspaceWin.loadFile(path.join(__dirname, "workspace.html"));
+  appIndex.ensureFresh().then(() => pushWorkspace()).catch(() => {});
+}
+handle("openWorkspace", (tab) => openWorkspace(tab));
+ipcMain.handle("workspace:state", (event) => {
+  if (!fromWorkspace(event)) return null;
+  appIndex.ensureFresh().then(() => pushWorkspace()).catch(() => {});
+  return workspaceState();
+});
+ipcMain.handle("workspace:launchApp", async (event, name) => {
+  if (!fromWorkspace(event) || typeof name !== "string") return false;
+  await openProgram(name);
+  return true;
+});
+ipcMain.handle("workspace:command", async (event, text) => {
+  if (!fromWorkspace(event) || typeof text !== "string" || !text.trim())
+    return false;
+  show({ listen: false });
+  rememberRequest(text.trim());
+  run(text.trim(), request.number);
+  return true;
+});
+ipcMain.handle("workspace:settings", (event, pg) => {
+  if (!fromWorkspace(event)) return false;
+  if (voice) stop();
+  show({ listen: false });
+  ui("open", typeof pg === "string" ? pg : "main");
+  return true;
+});
+ipcMain.handle("workspace:openFile", async (event, filePath) => {
+  if (!fromWorkspace(event) || typeof filePath !== "string" || !filePath)
+    return false;
+  const known = readRecentTasksFull().some((t) =>
+    (t.files || []).some((f) => (typeof f === "string" ? f : f?.path) === filePath),
+  );
+  if (!known) return false;
+  await shell.openPath(filePath);
+  return true;
+});
+ipcMain.on("workspace:close", (event) => {
+  if (fromWorkspace(event)) workspaceWin.close();
+});
+ipcMain.on("workspace:minimize", (event) => {
+  if (fromWorkspace(event)) workspaceWin.minimize();
+});
 // Setup reports where it is. Once somebody reaches the practice, Lazy is
 // ready to use, so closing the window there doesn't start it over next time.
 const onboard = (next) => ({
@@ -1510,6 +1637,7 @@ function choose(id) {
   if (id === "access") return setup.open("access");
   if (id === "mic") return openMicrophone();
   if (id === "show") return open();
+  if (id === "workspace") return openWorkspace("workspace");
   // Settings has boxes to type in, such as for a key. While Lazy listens,
   // the bar would give the keyboard back to another app at the first sound.
   if (id === "settings" && voice) stop();
@@ -3400,7 +3528,10 @@ function connect() {
         workspace: workspaceTools,
         reviewMode: reviewLevel(config),
         openPath: (p) => shell.openPath(p),
-        onTaskChange: (view) => ui("task", view),
+        onTaskChange: (view) => {
+          ui("task", view);
+          pushWorkspace();
+        },
         approve: (proposal) =>
           approve({ ...proposal, signal: guard.signal }, tr, {
             locale,
@@ -4347,6 +4478,8 @@ function cleanup() {
   whisper?.close();
   onDevice?.close();
   setup?.close();
+  if (workspaceWin && !workspaceWin.isDestroyed()) workspaceWin.destroy();
+  workspaceWin = null;
 }
 if (
   !app.requestSingleInstanceLock({ waylandOnly }) ||

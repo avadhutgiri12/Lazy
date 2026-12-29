@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'"
+    />
+    <title>Lazy — Workspace</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="workspace.css" />
+  </head>
+  <body>
+    <div id="app" class="shell view-workspace">
+      <!-- Top Bar (Workspace View) -->
+      <header id="ws-topbar" class="topbar">
+        <div class="drag-logo" title="Drag window">
+          <span class="logo-box"><img src="../assets/icon.png" alt="Lazy" /></span>
+        </div>
+        <div class="sched-pill">
+          <span class="sched-label" id="run-label">Ready</span>
+          <span class="sched-meta" id="run-provider">ChatGPT</span>
+          <div class="sched-track">
+            <span class="sched-chip" id="run-chip">● Idle</span>
+            <span id="run-steps">0 / 0 steps</span>
+            <span class="sched-engine" id="run-engine">Auto CDP</span>
+          </div>
+          <button
+            id="btn-jump-timeline"
+            class="pill-icon-dark"
+            type="button"
+            title="Open Timeline"
+            aria-label="Open Timeline"
+          >↗</button>
+        </div>
+        <button
+          id="btn-open-settings"
+          class="top-icon"
+          type="button"
+          title="Settings"
+          aria-label="Settings"
+        >⚙</button>
+        <button
+          id="btn-min-ws"
+          class="top-icon"
+          type="button"
+          title="Minimize"
+          aria-label="Minimize"
+        >—</button>
+        <button
+          id="btn-close-ws"
+          class="top-icon dark"
+          type="button"
+          title="Close Workspace"
+          aria-label="Close"
+        >×</button>
+      </header>
+
+      <!-- Curved Dark Charcoal Header (Timeline / Notes / Files View) -->
+      <header id="tl-topbar" class="tl-header" hidden>
+        <div class="tl-left">
+          <button
+            id="btn-back-ws"
+            class="tl-close"
+            type="button"
+            title="Back to Workspace"
+            aria-label="Back to Workspace"
+          >←</button>
+          <span class="tl-title" id="tl-heading">Execution Timeline</span>
+        </div>
+        <nav class="tl-tabs" aria-label="Workspace views">
+          <button class="tl-tab on" data-tab="timeline" type="button">Live Flow</button>
+          <button class="tl-tab" data-tab="notes" type="button">Notes</button>
+          <button class="tl-tab" data-tab="files" type="button">Files</button>
+          <button class="tl-tab" data-tab="settings" type="button">Settings</button>
+        </nav>
+        <button
+          id="btn-tl-close"
+          class="tl-win-close"
+          type="button"
+          title="Close"
+          aria-label="Close"
+        >×</button>
+      </header>
+
+      <!-- VIEW 1: WORKSPACE & TASKS DASHBOARD -->
+      <div id="view-workspace" class="ws-grid">
+        <main class="main-col">
+          <div class="hero-row">
+            <div class="hero-left">
+              <h1>WORKSPACE</h1>
+              <button id="btn-new-task" class="new-btn" type="button">+ New Task</button>
+            </div>
+            <div class="metrics">
+              <div class="metric">
+                <b id="stat-apps">0</b>
+                <span>Apps <i class="badge-up">indexed</i></span>
+              </div>
+              <div class="metric">
+                <b id="stat-tasks">0</b>
+                <span>Tasks done</span>
+              </div>
+              <div class="metric">
+                <b id="stat-docs">0</b>
+                <span>Docs built</span>
+              </div>
+            </div>
+          </div>
+
+          <form id="quick-cmd" class="quick-cmd" hidden>
+            <input
+              id="quick-input"
+              type="text"
+              placeholder="Ask Lazy to search, download images, create a .pptx, or open an app…"
+              autocomplete="off"
+            />
+            <button class="new-btn" type="submit">Run ↗</button>
+            <button id="quick-cancel" class="chip-btn" type="button">Cancel</button>
+          </form>
+
+          <section>
+            <div class="sec-head">
+              <h2>Quick Launch Apps</h2>
+              <span class="muted-note">Exact Windows Start Menu, Office &amp; Store indexing</span>
+            </div>
+            <div class="apps-row">
+              <button class="app-card" data-app="PowerPoint" type="button">
+                <span class="arrow">↗</span>
+                <div class="app-badge ppt">PPT</div>
+                <div>
+                  <h3>PowerPoint</h3>
+                  <p>Microsoft Office</p>
+                  <div class="app-tags"><span>Exact</span><span>Store</span></div>
+                </div>
+              </button>
+              <button class="app-card" data-app="Google Chrome" type="button">
+                <span class="arrow">↗</span>
+                <div class="app-badge dark">CR</div>
+                <div>
+                  <h3>Chrome CDP</h3>
+                  <p>Debug port :9222</p>
+                  <div class="app-tags"><span>DOM Refs</span></div>
+                </div>
+              </button>
+              <button class="app-card" data-app="Word" type="button">
+                <span class="arrow">↗</span>
+                <div class="app-badge doc">DOC</div>
+                <div>
+                  <h3>Word</h3>
+                  <p>Create &amp; edit .docx</p>
+                  <div class="app-tags"><span>Office</span></div>
+                </div>
+              </button>
+              <button class="app-card" data-app="Microsoft Edge" type="button">
+                <span class="arrow">↗</span>
+                <div class="app-badge lime">ED</div>
+                <div>
+                  <h3>Edge CDP</h3>
+                  <p>Persistent logins</p>
+                  <div class="app-tags"><span>Multi-site</span></div>
+                </div>
+              </button>
+            </div>
+          </section>
+
+          <section>
+            <div class="sec-head">
+              <h2>Your Tasks</h2>
+              <div class="chips" id="task-filters">
+                <button class="chip on" data-filter="all" type="button">All</button>
+                <button class="chip" data-filter="active" type="button">Running</button>
+                <button class="chip" data-filter="done" type="button">Completed</button>
+              </div>
+            </div>
+            <div id="tasks-row" class="tasks-row"></div>
+          </section>
+        </main>
+
+        <aside class="summary">
+          <div class="sum-head">
+            <h2>Summary</h2>
+            <button
+              id="btn-sum-timeline"
+              class="sum-arrow"
+              type="button"
+              title="Open Timeline"
+              aria-label="Open Timeline"
+            >↗</button>
+          </div>
+          <div class="sum-card">
+            <h4>Documents &amp; Files</h4>
+            <div id="sum-files" class="docs-grid"></div>
+          </div>
+          <div class="sum-card">
+            <h4>Current Goal</h4>
+            <p id="sum-goal" class="goal-txt">
+              Ask Lazy to run any multi-step task and watch your plan, notes, and generated documents appear here.
+            </p>
+          </div>
+          <div class="sum-card sum-grow">
+            <h4>Research Scratchpad</h4>
+            <div id="sum-notes" class="notes-list"></div>
+          </div>
+        </aside>
+      </div>
+
+      <!-- VIEW 2: MULTI-STEP EXECUTION TIMELINE -->
+      <div id="view-timeline" class="tl-body" hidden>
+        <div class="tl-hero">
+          <div class="tl-task-card">
+            <div class="tl-count-badge" id="tl-count">0/0</div>
+            <div>
+              <span class="tl-kicker" id="tl-kicker">READY</span>
+              <h2 id="tl-goal">No active task yet</h2>
+            </div>
+          </div>
+          <div class="tl-stats">
+            <div class="tl-stat">
+              <span>Steps</span>
+              <b id="tl-stat-steps">0 / 0</b>
+            </div>
+            <div class="tl-stat">
+              <span>Browser</span>
+              <b id="tl-stat-browser">Auto</b>
+            </div>
+            <div class="tl-stat">
+              <span>Files Saved</span>
+              <b id="tl-stat-files">0</b>
+            </div>
+            <div class="tl-stat">
+              <span>Notes</span>
+              <b id="tl-stat-notes">0</b>
+            </div>
+          </div>
+        </div>
+
+        <div id="tl-canvas" class="tl-canvas"></div>
+
+        <div id="tl-dock" class="tl-dock"></div>
+      </div>
+    </div>
+    <script src="workspace.js"></script>
+  </body>
+</html>

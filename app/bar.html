@@ -14,7 +14,9 @@
   <body>
     <main id="bar" class="surface">
       <form id="command">
-        <img src="../assets/icon.png" alt="" title="Drag to move Lazy" />
+        <span class="logo-chip" title="Drag to move Lazy">
+          <img src="../assets/icon.png" alt="" />
+        </span>
         <canvas id="wave" hidden></canvas>
         <i id="rec" hidden></i>
         <input
@@ -30,6 +32,13 @@
         <button id="carry" type="button" class="btn pri sm" hidden>
           Carry on
         </button>
+        <button
+          id="workspace"
+          type="button"
+          class="rnd"
+          title="Workspace &amp; Timeline"
+          aria-label="Open Workspace"
+        ></button>
         <button
           id="gear"
           type="button"

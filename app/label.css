@@ -1,6 +1,6 @@
-/* Marks drawn over other apps. The white edge keeps them clear on any page. */
+/* Marks drawn over other apps — Acid-Lime × Obsidian Set-of-Mark (Screen 07) */
 .mark {
-  animation: arrive 500ms var(--ease-out);
+  animation: arrive 420ms var(--ease-out);
   box-sizing: border-box;
   position: absolute;
 }
@@ -17,18 +17,18 @@
 }
 .number,
 .mark span {
-  background: var(--color-accent);
+  background: #0c0c0c;
   box-shadow:
-    0 0 0 2px var(--color-primary),
-    0 5px 14px -3px var(--color-shadow);
-  color: var(--color-text);
-  font-family: system-ui, sans-serif;
-  font-size: var(--size-label);
+    0 0 0 2px #c4ff3e,
+    0 8px 20px -4px rgba(0, 0, 0, 0.5);
+  color: #ffffff;
+  font-family: "Segoe UI Variable Display", system-ui, sans-serif;
+  font-size: 13px;
 }
 .mark span {
-  border-radius: var(--radius-tile);
+  border-radius: 14px;
   box-sizing: border-box;
-  font-weight: 600;
+  font-weight: 700;
   left: 0;
   line-height: 1.35;
   max-height: calc(100vh - 16px);
@@ -40,7 +40,6 @@
   top: 0;
   width: max-content;
 }
-/* A pointer has no size of its own. Its tip ends at the exact coordinate. */
 .label {
   height: 0;
   transform-origin: 0 0;
@@ -48,7 +47,7 @@
 }
 .label svg {
   bottom: 0;
-  filter: drop-shadow(0 2px 3px var(--color-shadow));
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45));
   height: 31px;
   left: -20px;
   overflow: visible;
@@ -62,48 +61,46 @@
   transform: none;
 }
 .label path {
-  fill: var(--color-accent);
-  stroke: var(--color-primary);
+  fill: #0c0c0c;
+  stroke: #c4ff3e;
   stroke-linejoin: round;
-  stroke-width: 8;
+  stroke-width: 6;
 }
 .box {
-  border: 3px solid var(--color-accent);
-  border-radius: var(--radius-control);
+  border: 3px solid #c4ff3e;
+  border-radius: 14px;
   box-shadow:
-    0 0 0 2px var(--color-primary),
-    0 0 24px var(--color-glow);
+    0 0 0 2px #0c0c0c,
+    0 0 26px rgba(196, 255, 62, 0.42);
 }
-/* A level line is thinner than its stroke. */
 .line svg {
   display: block;
-  filter: drop-shadow(0 0 1px var(--color-primary))
-    drop-shadow(0 0 1px var(--color-primary));
+  filter: drop-shadow(0 0 1px #0c0c0c) drop-shadow(0 0 2px #0c0c0c);
   overflow: visible;
 }
 .line line {
-  stroke: var(--color-accent);
+  stroke: #c4ff3e;
   stroke-linecap: round;
   stroke-width: 4;
 }
 .number {
-  border-radius: var(--radius-control);
+  border-radius: 9px;
+  color: #c4ff3e;
   display: grid;
+  font-family: "Cascadia Code", ui-monospace, Consolas, monospace;
   font-variant-numeric: tabular-nums;
-  font-weight: 700;
+  font-weight: 800;
   height: 27px;
+  margin: -13.5px 0 0 -13.5px;
   min-width: 27px;
   place-items: center;
-  /* Centered with margins, so arriving can still scale it. */
-  margin: -13.5px 0 0 -13.5px;
 }
 /* Lazy's glossy 3D black rounded-triangle pointer (assets/cursor.png).
-   Tip pixel is (3, 2) in the 128x128 asset -> (0.80px, 0.53px) at 34px width.
-   Subtle light rim + soft drop shadow keep it legible on dark and light screens. */
+   Tip pixel is (3, 2) in the 128x128 asset -> (0.80px, 0.53px) at 34px width. */
 .pointer {
   animation: pointer-fade var(--motion-quick) var(--ease-out);
-  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55))
-    drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.6))
+    drop-shadow(0 5px 12px rgba(0, 0, 0, 0.48));
   height: 34px;
   left: 0;
   margin: -0.53px 0 0 -0.8px;

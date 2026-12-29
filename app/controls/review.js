@@ -486,6 +486,7 @@ function approve(
         if (pending !== panel) return;
         panel.webContents.send("proposal", {
           ...words,
+          floor: !!proposal.hand,
           locale,
           picture,
           marker,
