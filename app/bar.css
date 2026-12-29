@@ -77,11 +77,55 @@
 }
 /* Acid-lime embedded progress pill while actively working */
 #bar.working #words {
+  animation: pillPulse 2.4s ease-in-out infinite;
   background: var(--color-primary);
   border-radius: var(--radius-pill);
   color: var(--color-on-light);
   font-weight: 700;
   padding: 5px 12px;
+}
+#orb,
+.step-orb {
+  display: block;
+  flex: none;
+}
+@keyframes pillPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(196, 255, 62, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 14px 1px rgba(196, 255, 62, 0.42);
+  }
+}
+@keyframes sheetSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes stepRise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+#sheet:not([hidden]),
+#settings:not([hidden]) {
+  animation: sheetSlideIn 260ms var(--ease-out) both;
+}
+.task-item {
+  animation: stepRise 300ms var(--ease-out) both;
+  transition:
+    transform var(--motion-quick) var(--ease-out),
+    background var(--motion-quick);
 }
 #bar.paused #mark {
   display: none;

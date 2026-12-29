@@ -1,5 +1,16 @@
 /* Lazy Obsidian Tray Popover Menu (Screen 07) */
+@keyframes menuPop {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
 #menu {
+  animation: menuPop 190ms var(--ease-out) both;
   background: var(--color-obsidian);
   border-radius: 22px;
   box-shadow:

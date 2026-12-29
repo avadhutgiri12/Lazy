@@ -5,6 +5,13 @@ const closeReply = $("close-reply");
 let practice = "";
 const lastBarButton = () => ($("go").hidden ? $("gear") : $("go"));
 const wave = new Wave($("wave"));
+const barOrb = new ThinkingOrb($("orb"), {
+  state: "working",
+  size: 24,
+  dark: true,
+  color: "#c4ff3e",
+});
+let sheetOrb = null;
 closeReply.append(draw("close"));
 $("workspace").append(draw("grid"));
 $("workspace").onclick = () => sky.invoke("openWorkspace", "workspace").catch(fail);
@@ -125,8 +132,16 @@ function refresh() {
   $("gear").title = tr(open ? "Close" : "Settings");
   $("gear").setAttribute("aria-label", $("gear").title);
   $("carry").hidden = mode !== "paused";
-  $("mark").hidden = !["working", "done"].includes(mode);
-  $("mark").className = "st " + (mode === "done" ? "ok" : "go");
+  const working = mode === "working";
+  $("orb").hidden = !working;
+  if (working) {
+    barOrb.setState(pickOrbState(said));
+    barOrb.start();
+  } else {
+    barOrb.stop();
+  }
+  $("mark").hidden = mode !== "done";
+  $("mark").className = "st ok";
   $("stop").hidden = !(running || recording || lesson);
   // Typing works without a microphone. The button then sends what's written.
   const voiceOff =
@@ -172,6 +187,8 @@ function answerUpdate(action = "dismiss") {
 function closeSheet() {
   answerUpdate();
   carryOn = undefined;
+  sheetOrb?.stop();
+  sheetOrb = null;
   $("sheet").hidden = true;
   $("sheet").dataset.kind = "";
   $("sheet").replaceChildren();
@@ -969,16 +986,18 @@ sky.on("ui", async (name, data) => {
         const sheet = $("sheet");
         sheet.hidden = false;
         sheet.dataset.kind = "task";
-        const items = data.steps.map((s) => {
+        sheetOrb?.stop();
+        sheetOrb = null;
+        let nextOrbEl = null;
+        let nextOrbText = "";
+        const items = data.steps.map((s, idx) => {
           const isRunning = s.status === "in_progress";
           const stClass =
             s.status === "done"
               ? "st ok"
-              : isRunning
-                ? "st go"
-                : s.status === "blocked"
-                  ? "st no"
-                  : "st";
+              : s.status === "blocked"
+                ? "st no"
+                : "st";
           const tag =
             s.status === "done"
               ? "done"
@@ -987,10 +1006,18 @@ sky.on("ui", async (name, data) => {
                 : s.status === "blocked"
                   ? "blocked"
                   : "next";
+          let marker;
+          if (isRunning) {
+            marker = h("canvas.step-orb", { width: "20", height: "20", "aria-hidden": "true" });
+            nextOrbEl = marker;
+            nextOrbText = s.title;
+          } else {
+            marker = h("span", { className: stClass });
+          }
           return h(
             "div.task-item" + (isRunning ? ".active" : ""),
-            null,
-            h("span", { className: stClass }),
+            { style: `animation-delay:${Math.min(idx * 45, 270)}ms` },
+            marker,
             h("span.task-title", null, s.title),
             h("span.task-tag", null, tag),
           );
@@ -1034,6 +1061,15 @@ sky.on("ui", async (name, data) => {
             ),
           ),
         );
+        if (nextOrbEl) {
+          sheetOrb = new ThinkingOrb(nextOrbEl, {
+            state: pickOrbState(nextOrbText),
+            size: 20,
+            dark: false,
+            color: "#0c0c0c",
+          });
+          sheetOrb.start();
+        }
         fit();
       }
       break;

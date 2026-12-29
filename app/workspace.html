@@ -18,6 +18,7 @@
           <span class="logo-box"><img src="../assets/icon.png" alt="Lazy" /></span>
         </div>
         <div class="sched-pill">
+          <canvas id="top-orb" width="22" height="22" aria-hidden="true"></canvas>
           <span class="sched-label" id="run-label">Ready</span>
           <span class="sched-meta" id="run-provider">ChatGPT</span>
           <div class="sched-track">
@@ -208,7 +209,10 @@
       <div id="view-timeline" class="tl-body" hidden>
         <div class="tl-hero">
           <div class="tl-task-card">
-            <div class="tl-count-badge" id="tl-count">0/0</div>
+            <div class="tl-orb-wrap">
+              <canvas id="tl-orb" width="44" height="44" aria-hidden="true"></canvas>
+              <span class="tl-count-mini" id="tl-count">0/0</span>
+            </div>
             <div>
               <span class="tl-kicker" id="tl-kicker">READY</span>
               <h2 id="tl-goal">No active task yet</h2>
@@ -239,6 +243,7 @@
         <div id="tl-dock" class="tl-dock"></div>
       </div>
     </div>
+    <script src="orbs.js"></script>
     <script src="workspace.js"></script>
   </body>
 </html>

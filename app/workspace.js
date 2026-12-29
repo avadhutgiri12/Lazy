@@ -13,6 +13,19 @@ let state = {
 let activeTab = "workspace"; // "workspace" | "timeline" | "notes" | "files"
 let taskFilter = "all";
 let selectedTaskId = null;
+const topOrb = new ThinkingOrb($("top-orb"), {
+  state: "breathing",
+  size: 22,
+  dark: true,
+  color: "#c4ff3e",
+});
+topOrb.start();
+const tlOrb = new ThinkingOrb($("tl-orb"), {
+  state: "breathing",
+  size: 44,
+  dark: true,
+  color: "#c4ff3e",
+});
 
 function el(tag, props = {}, ...children) {
   const node = document.createElement(tag);
@@ -95,6 +108,8 @@ function renderTopbar() {
   $("run-chip").textContent = state.busy ? `● ${state.status || "Working"}` : "● Ready";
   $("run-steps").textContent = `${done} / ${steps.length} steps`;
   $("run-engine").textContent = modeLabel;
+  topOrb.setState(state.busy ? pickOrbState(state.status || current?.goal) : "breathing");
+  topOrb.start();
 }
 
 function renderWorkspace() {
@@ -260,6 +275,13 @@ function renderTimeline() {
     }[state.browserMode] || "Auto";
   $("tl-stat-files").textContent = String((task?.files || []).length);
   $("tl-stat-notes").textContent = String((task?.notes || []).length);
+  const activeStep = steps.find((s) => s.status === "in_progress");
+  tlOrb.setState(
+    task?.status === "done"
+      ? "breathing"
+      : pickOrbState(activeStep?.title || task?.goal || "ready"),
+  );
+  tlOrb.start();
 
   const canvas = $("tl-canvas");
   if (activeTab === "notes") {

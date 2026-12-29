@@ -1,0 +1,79 @@
+name: Build & Release Lazy (Windows)
+
+on:
+  push:
+    branches:
+      - main
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "brag-output/**"
+      - ".gitignore"
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Rebuild lazy-controls.exe (C# UI Automation helper)
+        shell: pwsh
+        run: npm run build:controls
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Ensure optional runtime resource folders exist
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "resources/whisper" | Out-Null
+          New-Item -ItemType Directory -Force -Path "resources/llama" | Out-Null
+
+      - name: Build Windows Setup & Portable executables (x64)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: npm run build:win
+
+      - name: Compute release tag & name
+        id: meta
+        shell: pwsh
+        run: |
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          if ($env:GITHUB_REF_TYPE -eq "tag") {
+            $tag = $env:GITHUB_REF_NAME
+            $name = "Lazy $tag"
+          } else {
+            $tag = "v$($pkg.version)-build.$($env:GITHUB_RUN_NUMBER)"
+            $name = "Lazy v$($pkg.version) (Build #$($env:GITHUB_RUN_NUMBER))"
+          }
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+          "name=$name" >> $env:GITHUB_OUTPUT
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.name }}
+          generate_release_notes: true
+          make_latest: "true"
+          files: |
+            dist/Lazy-Setup-*.exe
+            dist/Lazy-Portable-*.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

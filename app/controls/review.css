@@ -1,5 +1,24 @@
 /* Lazy Safety Guard Approval Dialog — Obsidian × Acid-Lime (Screen 06) */
+@keyframes dlgEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes ringPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 3px #0c0c0c, 0 0 18px var(--color-glow);
+  }
+  50% {
+    box-shadow: 0 0 0 3px #0c0c0c, 0 0 30px rgba(196, 255, 62, 0.72);
+  }
+}
 main {
+  animation: dlgEnter 240ms var(--ease-out) both;
   background: var(--color-obsidian);
   border-radius: 28px;
   box-shadow:
@@ -97,6 +116,7 @@ section {
   object-fit: contain;
 }
 #ring {
+  animation: ringPulse 1.8s ease-in-out infinite;
   border: 3px solid var(--color-primary);
   border-radius: 999px;
   box-shadow:
