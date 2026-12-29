@@ -7,7 +7,27 @@ $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) "lazy-runtime-fetch"
 
 New-Item -ItemType Directory -Force -Path $WhisperDir, $LlamaDir, $TempDir | Out-Null
 
-$Headers = @{ "User-Agent" = "Lazy-CI-Builder" }
+$Headers = @{
+  "User-Agent" = "Lazy-CI-Builder"
+  "Accept" = "application/vnd.github+json"
+}
+
+function Find-AssetUrl($Repo, $Pattern, $FallbackUrl) {
+  try {
+    $releases = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/releases?per_page=15" -Headers $Headers
+    foreach ($r in $releases) {
+      if ($r.draft) { continue }
+      $asset = $r.assets | Where-Object { $_.name -match $Pattern } | Select-Object -First 1
+      if ($asset -and $asset.browser_download_url) {
+        Write-Host "Found $($asset.name) in $Repo ($($r.tag_name))"
+        return $asset.browser_download_url
+      }
+    }
+  } catch {
+    Write-Warning "GitHub API lookup failed for $Repo ($($_.Exception.Message)); using fallback URL."
+  }
+  return $FallbackUrl
+}
 
 # 1. Whisper.cpp Windows x64 server binary
 $WhisperExe = Join-Path $WhisperDir "whisper-server.exe"
@@ -16,18 +36,16 @@ $WhisperModel = Join-Path $WhisperDir "ggml-base-q5_1.bin"
 $WhisperLic = Join-Path $WhisperDir "LICENSE"
 
 if (-not (Test-Path $WhisperExe)) {
-  Write-Host "Fetching latest whisper.cpp Windows x64 binary..."
-  $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/whisper.cpp/releases/latest" -Headers $Headers
-  $asset = $rel.assets | Where-Object { $_.name -match "^whisper-bin-x64\.zip$" } | Select-Object -First 1
-  if (-not $asset) { throw "Could not find whisper-bin-x64.zip in latest whisper.cpp release." }
+  Write-Host "Fetching whisper.cpp Windows x64 binary..."
+  $url = Find-AssetUrl "ggml-org/whisper.cpp" "^whisper-bin-x64\.zip$" "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip"
   $zip = Join-Path $TempDir "whisper-bin-x64.zip"
-  Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -Headers $Headers
+  Invoke-WebRequest -Uri $url -OutFile $zip -Headers $Headers
   $ext = Join-Path $TempDir "whisper-extract"
   Remove-Item -Recurse -Force $ext -ErrorAction SilentlyContinue
   Expand-Archive -Path $zip -DestinationPath $ext -Force
 
   $serverFound = Get-ChildItem -Path $ext -Recurse -Filter "whisper-server.exe" | Select-Object -First 1
-  if (-not $serverFound) { throw "whisper-server.exe not found inside whisper-bin-x64.zip." }
+  if (-not $serverFound) { throw "whisper-server.exe not found inside $url" }
   $binDir = $serverFound.Directory.FullName
   Copy-Item (Join-Path $binDir "whisper-server.exe") $WhisperExe -Force
   Get-ChildItem -Path $binDir -Filter "*.dll" | ForEach-Object { Copy-Item $_.FullName $WhisperDir -Force }
@@ -50,21 +68,16 @@ $LlamaExe = Join-Path $LlamaDir "llama-server.exe"
 $LlamaLic = Join-Path $LlamaDir "LICENSE"
 
 if (-not (Test-Path $LlamaExe)) {
-  Write-Host "Fetching latest llama.cpp Windows x64 CPU binary..."
-  $rel = Invoke-RestMethod -Uri "https://api.github.com/repos/ggml-org/llama.cpp/releases/latest" -Headers $Headers
-  $asset = $rel.assets | Where-Object { $_.name -match "^llama-.*-bin-win-cpu-x64\.zip$" } | Select-Object -First 1
-  if (-not $asset) {
-    $asset = $rel.assets | Where-Object { $_.name -match "bin-win-avx2-x64\.zip$" } | Select-Object -First 1
-  }
-  if (-not $asset) { throw "Could not find Windows CPU x64 zip in latest llama.cpp release." }
+  Write-Host "Fetching llama.cpp Windows x64 CPU binary..."
+  $url = Find-AssetUrl "ggml-org/llama.cpp" "^llama-.*-bin-win-cpu-x64\.zip$" "https://github.com/ggml-org/llama.cpp/releases/download/b13805/llama-b13805-bin-win-cpu-x64.zip"
   $zip = Join-Path $TempDir "llama-win-x64.zip"
-  Invoke-WebRequest -Uri $asset.browser_download_url -OutFile $zip -Headers $Headers
+  Invoke-WebRequest -Uri $url -OutFile $zip -Headers $Headers
   $ext = Join-Path $TempDir "llama-extract"
   Remove-Item -Recurse -Force $ext -ErrorAction SilentlyContinue
   Expand-Archive -Path $zip -DestinationPath $ext -Force
 
   $serverFound = Get-ChildItem -Path $ext -Recurse -Filter "llama-server.exe" | Select-Object -First 1
-  if (-not $serverFound) { throw "llama-server.exe not found inside llama zip." }
+  if (-not $serverFound) { throw "llama-server.exe not found inside $url" }
   $binDir = $serverFound.Directory.FullName
   Copy-Item (Join-Path $binDir "llama-server.exe") $LlamaExe -Force
   Get-ChildItem -Path $binDir -Filter "*.dll" | ForEach-Object { Copy-Item $_.FullName $LlamaDir -Force }
