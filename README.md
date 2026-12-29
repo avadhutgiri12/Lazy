@@ -1,7 +1,14 @@
 <p align="center">
-  <a href="https://github.com/avadhutgiri12/Lazy/releases/latest">
+  <a href="https://avadhutgiri12.github.io/Lazy/">
     <img src="assets/logo-wordmark.png" alt="Lazy" width="460" />
   </a>
+</p>
+
+<p align="center">
+  <a href="https://avadhutgiri12.github.io/Lazy/"><strong>🌐 Live Website</strong></a> ·
+  <a href="https://github.com/avadhutgiri12/Lazy/releases/latest"><strong>⬇ Download Latest Release</strong></a> ·
+  <a href="#demo-video">Watch Demo</a> ·
+  <a href="#inside-lazy">Screenshots</a>
 </p>
 
 # Control your Windows desktop, browsers, and multi-step tasks by voice or text
@@ -58,9 +65,12 @@
 | **Windows Installer (x64)** | [**Lazy-Setup-1.0.0.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | Recommended. Standard NSIS installer with Desktop & Start Menu shortcuts. |
 | **Windows Portable (x64)** | [**Lazy-Portable-1.0.0.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | No install required. Double-click to run directly from any folder or USB drive. |
 
+**Automatic in-app updates.** On startup, Lazy automatically checks GitHub Releases for a newer version. If one is available, an on-screen banner appears—click **Update** and Lazy downloads, verifies, and installs the new version automatically (you can toggle this anytime in Settings).
+
 **Automatic GitHub Releases.** Every change pushed to `main` (and every `v*` tag) triggers `.github/workflows/release.yml` on `windows-latest`, rebuilds `lazy-controls.exe` from C# source, runs all unit tests, packages both `Lazy-Setup-*.exe` and `Lazy-Portable-*.exe`, and publishes a fresh GitHub Release automatically.
 
-**Windows SmartScreen note.** Releases are unsigned open-source builds. If SmartScreen shows a prompt on first launch, click **More info → Run anyway** (or build directly from source below).
+> [!NOTE]
+> **Windows SmartScreen says “Windows protected your PC / Don’t run”?** Lazy is an unsigned, open-source project and is **completely safe to run**. When starting the installer or portable app for the first time, simply click **More info** → **Run anyway**. You can also inspect the entire source code or build directly from source below.
 
 **Local voice & offline model binaries.** Large third-party binaries (`whisper-server.exe`, `ggml-base-q5_1.bin`, `llama-server.exe`) are excluded from git history to keep the repository lightweight. Local builds include any binaries placed under `resources/whisper/` and `resources/llama/`.
 

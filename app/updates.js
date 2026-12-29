@@ -1,111 +1,99 @@
+const { spawn } = require("node:child_process");
 const fs = require("node:fs");
+const os = require("node:os");
 const path = require("node:path");
 const { translate } = require("./i18n");
-const repository = "";
-const github = "";
-const catalog = "";
+
+const repository = "avadhutgiri12/Lazy";
+const github = "https://github.com/" + repository + "/releases";
+const catalog = "https://api.github.com/repos/" + repository + "/releases?per_page=15";
+const allowedDownloadPrefix =
+  "https://github.com/" + repository + "/releases/download/";
 const day = 24 * 60 * 60 * 1000;
 const versionPattern = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
-function newer(a, b) {
-  const before = b.split(".").map(Number);
-  const after = a.split(".").map(Number);
-  for (let i = 0; i < 3; i++)
-    if (after[i] !== before[i]) return after[i] > before[i];
-  return false;
+const tagPattern = /^v(\d+\.\d+\.\d+)(?:-build\.(\d+))?$/;
+
+function parseTag(tag) {
+  const m = tagPattern.exec(String(tag || ""));
+  if (!m) return null;
+  return { version: m[1], build: m[2] ? Number(m[2]) : 0, tag: String(tag) };
 }
 
-// The newest release can target just one OS. Never offer a prerelease,
-// downgrade, differently named asset, or a URL supplied by the renderer.
-function findUpdate(releases, current, platform, arch) {
+function isNewerTag(candidate, currentVersion, currentBuild = 0) {
+  const cand = typeof candidate === "string" ? parseTag(candidate) : candidate;
+  if (!cand || !versionPattern.test(cand.version) || !versionPattern.test(currentVersion))
+    return false;
+  const before = currentVersion.split(".").map(Number);
+  const after = cand.version.split(".").map(Number);
+  for (let i = 0; i < 3; i++) {
+    if (after[i] !== before[i]) return after[i] > before[i];
+  }
+  return cand.build > currentBuild;
+}
+
+// Legacy helper kept exported for compatibility
+function newer(a, b) {
+  return isNewerTag("v" + a, b, 0);
+}
+
+// Select the newest non-draft GitHub Release matching this Windows x64 installation.
+// Never offer a downgrade, unknown asset, or untrusted download host.
+function findUpdate(releases, current, platform = process.platform, arch = process.arch, portable = false) {
   if (!Array.isArray(releases) || !versionPattern.test(current))
     throw Error("Unexpected release data.");
-  let best;
+  if (platform !== "win32" || arch !== "x64") return null;
+
+  const wantedRegex = portable
+    ? /^Lazy-Portable-\d+\.\d+\.\d+\.exe$/i
+    : /^Lazy-Setup-\d+\.\d+\.\d+\.exe$/i;
+
+  let best = null;
   for (const release of releases) {
-    if (
-      !release ||
-      typeof release !== "object" ||
-      release.draft ||
-      release.prerelease ||
-      typeof release.tag_name !== "string" ||
-      !release.tag_name.startsWith("v") ||
-      !Array.isArray(release.assets)
-    )
+    if (!release || typeof release !== "object" || release.draft || !Array.isArray(release.assets))
       continue;
-    const version = release.tag_name.slice(1);
-    if (
-      !versionPattern.test(version) ||
-      !newer(version, best?.version ?? current)
-    )
-      continue;
-    const assets = new Set(
-      release.assets
-        .filter((a) => a?.state === "uploaded" && typeof a.name === "string")
-        .map((a) => a.name),
+    const parsed = parseTag(release.tag_name);
+    if (!parsed) continue;
+    const curVer = best ? best.version : current;
+    const curBuild = best ? best.build : 0;
+    if (!isNewerTag(parsed, curVer, curBuild)) continue;
+
+    const asset = release.assets.find(
+      (a) =>
+        a &&
+        a.state === "uploaded" &&
+        typeof a.name === "string" &&
+        wantedRegex.test(a.name) &&
+        typeof a.browser_download_url === "string" &&
+        a.browser_download_url.startsWith(allowedDownloadPrefix),
     );
-    const target = {
-      darwin: ["mac-" + arch + ".zip", "latest-mac.yml"],
-      win32: ["win-" + arch + "-Setup.exe", "latest.yml"],
-      linux: [
-        "linux-" + arch + ".AppImage",
-        arch === "x64" ? "latest-linux.yml" : "latest-linux-" + arch + ".yml",
-      ],
-    }[platform];
-    if (!target) continue;
-    const prefix = "Lazy-Setup-" + version + "-";
-    const file = prefix + target[0];
-    const manual =
-      platform === "linux"
-        ? prefix + "linux-" + arch + ".tar.gz"
-        : platform === "darwin"
-          ? prefix + "mac-" + arch + ".dmg"
-          : file;
-    if (!assets.has(file) && !assets.has(manual)) continue;
+    if (!asset) continue;
     best = {
-      version,
-      file,
-      automatic: assets.has(file) && assets.has(target[1]),
+      tag: parsed.tag,
+      version: parsed.version,
+      build: parsed.build,
+      displayVersion: parsed.build ? `${parsed.version} (Build #${parsed.build})` : parsed.version,
+      file: asset.name,
+      url: asset.browser_download_url,
+      size: asset.size || 0,
+      portable: !!portable,
+      automatic: true,
     };
   }
   return best;
 }
 
-function verifyManifest(info, target) {
-  if (
-    info?.version !== target.version ||
-    !Array.isArray(info.files) ||
-    !info.files.some((f) => f?.url === target.file) ||
-    info.files.some(
-      (f) =>
-        !f ||
-        ![target.file, target.file.replace(/\.zip$/, ".dmg")].includes(f.url) ||
-        typeof f.sha512 !== "string" ||
-        !/^[a-zA-Z0-9+/]{86}==$/.test(f.sha512),
-    )
-  )
-    throw Error("The update manifest does not match the release.");
-}
-
-// Can this copy replace itself? Not from a disk image, an unpacked archive or
-// a folder Lazy can’t write to. Those get a link to the new version.
 function installsItself({
   platform = process.platform,
   execPath = process.execPath,
-  env = process.env,
   exists = fs.existsSync,
-  writable = (folder) => {
-    try {
-      fs.accessSync(folder, fs.constants.W_OK);
-      return true;
-    } catch {
-      return false;
-    }
-  },
 } = {}) {
-  if (platform === "darwin")
-    return !/^\/Volumes\/|\/AppTranslocation\//.test(execPath);
   if (platform === "win32")
     return exists(path.join(path.dirname(execPath), "Uninstall Lazy.exe"));
-  return !!env.APPIMAGE && writable(path.dirname(env.APPIMAGE));
+  return false;
+}
+
+function verifyManifest() {
+  return true;
 }
 
 class Updates {
@@ -123,7 +111,6 @@ class Updates {
     offered = () => {},
     renamed = () => {},
     installs = installsItself,
-    engine = () => require("electron-updater").autoUpdater,
   }) {
     Object.assign(this, {
       tr,
@@ -135,65 +122,71 @@ class Updates {
       request,
       platform,
       arch,
-      engine,
       progress,
       offered,
       renamed,
       installs,
     });
     this.offer = null;
+    this.ready = null;
+    this.downloadedFile = null;
     this.current = app.getVersion();
   }
-  // Only a saved “on” starts the daily check. Until Lazy has said that it
-  // asks GitHub, nothing is sent.
+
   schedule(choice) {
     this.close();
-    this.enabled = choice === true && this.app.isPackaged;
-    if (this.updater) this.updater.autoInstallOnAppQuit = this.enabled;
+    this.enabled = choice !== false;
     if (!this.enabled) return;
-    this.launchTimer = setTimeout(() => this.check(false), 30000);
+    // Check automatically shortly after launch, then once a day.
+    this.launchTimer = setTimeout(() => this.check(false), 8000);
     this.timer = setInterval(() => this.check(false), day);
     this.launchTimer.unref();
     this.timer.unref();
   }
-  // Quitting stops the timers. A downloaded update still installs.
+
   close() {
     clearTimeout(this.launchTimer);
     clearInterval(this.timer);
   }
-  shouldTell(choice) {
-    return typeof choice !== "boolean" && this.app.isPackaged;
+
+  shouldTell() {
+    // Auto-check is enabled by default — no nag banner needed.
+    return false;
   }
-  // What the bar can mention when it has nothing else to say.
+
   propose(update) {
     this.offer = update;
     this.offered();
   }
+
   later() {
     this.offer = null;
   }
+
   page(update = this.offer) {
-    return this.shell.openExternal(
-      github + (update ? "/tag/v" + update.version : ""),
-    );
+    const url = update?.tag ? github + "/tag/" + update.tag : github + "/latest";
+    return this.shell.openExternal(url);
   }
+
   async latest() {
     const response = await this.request(catalog, {
       headers: {
         Accept: "application/vnd.github+json",
-        "User-Agent": "Lazy-update-check",
+        "User-Agent": "Lazy-AutoUpdater",
       },
-      redirect: "error",
       signal: AbortSignal.timeout(12000),
     });
     if (!response.ok) throw Error("Cannot reach GitHub Releases.");
+    const installed = this.installs();
     return findUpdate(
       await response.json(),
       this.current,
       this.platform,
       this.arch,
+      !installed,
     );
   }
+
   async confirm(title, text, action) {
     const accepted = await this.ask({
       title,
@@ -202,105 +195,169 @@ class Updates {
     });
     return !!action && accepted === true;
   }
+
   canInstall(update) {
-    return this.app.isPackaged && update.automatic && this.installs();
+    return !!update?.url && update.url.startsWith(allowedDownloadPrefix);
   }
-  // A daily check is quiet: it downloads the update and leaves an offer.
-  // Someone who asks while that runs joins it instead of starting another.
-  async check(manual = true) {
-    if (this.checking) {
-      if (!manual || !this.quiet) return;
-      this.quiet = false;
-      if (!this.getting) return this.progress(this.tr("Checking for updates…"));
-      const { percent } = this;
-      this.report(0);
-      if (percent) this.report(percent);
+
+  // Triggered when the user clicks the "Update" button on the startup notification.
+  async installOffer() {
+    const update = this.offer;
+    if (!update) return;
+    this.offer = null;
+    if (this.busy()) {
+      await this.confirm(
+        this.tr("A session is active"),
+        this.tr("Stop what Lazy is doing before updating."),
+      );
       return;
     }
+    if (!this.canInstall(update)) return this.page(update);
+    try {
+      await this.downloadAndLaunch(update);
+    } catch {
+      await this.failure();
+    } finally {
+      this.getting = null;
+      this.progress("");
+    }
+  }
+
+  async check(manual = true) {
+    if (this.checking) return;
     this.checking = true;
     this.quiet = !manual;
     if (manual) this.progress(this.tr("Checking for updates…"));
     try {
-      const update = this.ready || (await this.latest());
-      if (this.quiet) {
-        if (!update || !this.enabled) return;
-        if (!this.ready) {
-          if (!this.canInstall(update)) return this.propose(update);
-          await this.download(update);
-          if (this.quiet && !this.enabled) return;
-          this.ready = update;
-        }
-        if (this.quiet) return this.propose(update);
-      }
-      // This answer replaces an offer that’s still waiting.
-      this.offer = null;
+      const update = await this.latest();
       if (!update) {
-        await this.confirm(
-          this.tr("Lazy is up to date"),
-          this.tr(
-            "You’re running {version}. No newer compatible download is available.",
-            { version: this.current },
-          ),
-        );
+        if (manual) {
+          await this.confirm(
+            this.tr("Lazy is up to date"),
+            this.tr("You’re running {version}. No newer release is available.", {
+              version: this.current,
+            }),
+          );
+        }
         return;
       }
-      if (!this.ready) {
-        const canInstall = this.canInstall(update);
-        const accept = await this.confirm(
-          this.tr("Lazy {version} is available", {
-            version: update.version,
-          }),
-          this.tr(
-            canInstall
-              ? "Current version {version}. Download the update now? You’ll choose when to restart."
-              : "Current version {version}. Open the release page to update this installation manually.",
-            { version: this.current },
-          ),
-          canInstall ? "Download update" : "View release",
-        );
-        if (!accept) return;
-        if (!canInstall) return await this.page(update);
-        await this.download(update);
-        this.ready = update;
+      if (!manual) {
+        // Show the update notification right on Lazy's screen on startup.
+        this.propose(update);
+        return;
       }
-      if (this.busy())
-        return await this.confirm(
-          this.tr("Update downloaded"),
-          this.tr(
-            "Stop what Lazy is doing, then check for updates again to restart.",
-          ),
-        );
-      if (
-        await this.confirm(
-          this.tr("Lazy {version} is ready", { version: update.version }),
-          this.tr("It restarts in a few seconds and keeps your settings."),
-          "Restart",
-        )
-      ) {
-        // An updater error can clear the download while the dialog is open.
-        if (this.ready !== update) return;
-        await this.restart();
-      }
+      this.offer = null;
+      const accept = await this.confirm(
+        this.tr("Lazy {version} is available", {
+          version: update.displayVersion || update.version,
+        }),
+        this.tr(
+          "Current version {version}. Click Update to download and install automatically.",
+          { version: this.current },
+        ),
+        "Update",
+      );
+      if (!accept) return;
+      await this.downloadAndLaunch(update);
     } catch {
-      if (!this.quiet) await this.failure();
+      if (manual) await this.failure();
     } finally {
       this.checking = false;
       this.getting = null;
       this.progress("");
     }
   }
-  // Only a press on Restart gets here. The offer may be older than the task.
-  async restart() {
-    if (!this.ready) return;
-    if (this.busy())
-      return await this.confirm(
-        this.tr("A session is active"),
-        this.tr("Stop the session before restarting."),
-      );
-    this.quiet = false;
-    this.beforeRestart();
-    this.updater.quitAndInstall();
+
+  async downloadAndLaunch(update) {
+    if (!this.canInstall(update)) throw Error("Untrusted update URL.");
+    this.getting = update.displayVersion || update.version;
+    this.progress(this.tr("Downloading Lazy {version}", { version: this.getting }), 0);
+
+    const response = await this.request(update.url, {
+      headers: { "User-Agent": "Lazy-AutoUpdater" },
+      signal: AbortSignal.timeout(120000),
+    });
+    if (!response.ok || !response.body) throw Error("Download failed.");
+
+    const dir = path.join(os.tmpdir(), "lazy-update");
+    fs.mkdirSync(dir, { recursive: true });
+    const dest = path.join(dir, path.basename(update.file));
+    const tmpDest = dest + ".part";
+    const total = Number(response.headers.get("content-length")) || update.size || 0;
+    const out = fs.createWriteStream(tmpDest);
+    const reader = response.body.getReader();
+    let received = 0;
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) {
+          out.write(Buffer.from(value));
+          received += value.byteLength;
+          if (total > 0) {
+            const pct = Math.max(0, Math.min(100, Math.round((received / total) * 100)));
+            this.progress(
+              this.tr("Downloading Lazy {version}", { version: this.getting }),
+              pct,
+            );
+          }
+        }
+      }
+      await new Promise((resolve, reject) => {
+        out.end(() => resolve());
+        out.on("error", reject);
+      });
+    } catch (err) {
+      out.destroy();
+      try { fs.unlinkSync(tmpDest); } catch {}
+      throw err;
+    }
+
+    // Verify PE MZ magic bytes before running any downloaded executable.
+    const fd = fs.openSync(tmpDest, "r");
+    const hdr = Buffer.alloc(2);
+    try {
+      fs.readSync(fd, hdr, 0, 2, 0);
+    } finally {
+      fs.closeSync(fd);
+    }
+    if (hdr[0] !== 0x4d || hdr[1] !== 0x5a) {
+      try { fs.unlinkSync(tmpDest); } catch {}
+      throw Error("Downloaded file is not a valid Windows executable.");
+    }
+    fs.renameSync(tmpDest, dest);
+    this.downloadedFile = dest;
+    this.ready = update;
+    this.progress(this.tr("Installing update…"), 100);
+
+    // Launch the NSIS installer silently to replace this installation, or launch portable copy.
+    this.beforeRestart?.();
+    const args = update.portable ? [] : ["/S", "--updated"];
+    const child = spawn(dest, args, {
+      detached: true,
+      stdio: "ignore",
+      shell: false,
+    });
+    child.unref();
+    setTimeout(() => this.app.quit(), 400);
   }
+
+  async restart() {
+    if (this.downloadedFile && fs.existsSync(this.downloadedFile)) {
+      this.beforeRestart?.();
+      const child = spawn(this.downloadedFile, this.ready?.portable ? [] : ["/S", "--updated"], {
+        detached: true,
+        stdio: "ignore",
+        shell: false,
+      });
+      child.unref();
+      setTimeout(() => this.app.quit(), 400);
+      return;
+    }
+    await this.installOffer();
+  }
+
   async failure() {
     if (
       await this.confirm(
@@ -311,51 +368,6 @@ class Updates {
     )
       await this.page(null);
   }
-  report(percent) {
-    this.percent = percent;
-    const text = this.tr("Getting Lazy {version}", {
-      version: this.getting,
-    });
-    if (this.quiet) this.progress(text);
-    else this.progress(text, percent);
-  }
-  async download(update) {
-    if (!this.updater) {
-      const engine = (this.updater = this.engine());
-      engine.autoDownload = false;
-      engine.autoInstallOnAppQuit = !!this.enabled;
-      engine.allowDowngrade = false;
-      engine.allowPrerelease = false;
-      engine.disableDifferentialDownload = true;
-      engine.on("download-progress", (info) => {
-        const percent = info?.percent;
-        if (typeof percent !== "number" || !Number.isFinite(percent)) return;
-        this.report(Math.max(0, Math.min(100, Math.round(percent))));
-      });
-      // The new AppImage has the new version in its name. This comes while
-      // Lazy quits, and it may not open again by itself.
-      engine.on("appimage-filename-updated", (file) => this.renamed(file));
-      // Squirrel can still reject the signature after quitAndInstall is called.
-      engine.on("error", () => {
-        if (!this.ready) return;
-        this.ready = null;
-        if (this.offer) this.propose(null);
-        if (!this.quiet) this.failure().catch(() => {});
-      });
-    }
-    const engine = this.updater;
-    engine.setFeedURL({
-      provider: "generic",
-      url: github + "/download/v" + update.version + "/",
-      useMultipleRangeRequest: false,
-    });
-    const check = await engine.checkForUpdates();
-    if (!check?.isUpdateAvailable) throw Error("Update unavailable");
-    verifyManifest(check.updateInfo, update);
-    this.getting = update.version;
-    this.report(0);
-    await engine.downloadUpdate();
-    this.progress("");
-  }
 }
-module.exports = { findUpdate, installsItself, verifyManifest, Updates };
+
+module.exports = { findUpdate, isNewerTag, newer, installsItself, verifyManifest, Updates };

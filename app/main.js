@@ -822,7 +822,13 @@ const updates = new Updates({
   // An update is waiting, or was taken back.
   offered: () => {
     presence?.refresh();
-    if (bar?.isVisible()) updates.offer ? tellNews() : ui("offer");
+    if (!bar || bar.isDestroyed()) return;
+    if (updates.offer) {
+      if (!bar.isVisible() && !setup?.active) show({ listen: false });
+      tellNews();
+    } else if (bar.isVisible()) {
+      ui("offer");
+    }
   },
   progress: (text, percent) => {
     updateProgress = text;
@@ -871,18 +877,20 @@ function tellNews() {
     });
   const update = updates.offer;
   if (!update) return;
-  const { version } = update;
+  const version = update.displayVersion || update.version;
   ui("offer", {
     ...(updates.ready
       ? {
           title: tr("Lazy {version} is ready", { version }),
-          text: tr("It restarts in a few seconds and keeps your settings."),
-          right: { label: tr("Restart"), act: "update:restart" },
+          text: tr("Click Update to restart and finish installing."),
+          right: { label: tr("Update"), act: "update:restart" },
         }
       : {
           title: tr("Lazy {version} is available", { version }),
-          text: tr("This copy can’t update itself. Download the new one."),
-          right: { label: tr("View release"), act: "update:page" },
+          text: tr(
+            "A new version is ready on GitHub. Click Update to download and install automatically.",
+          ),
+          right: { label: tr("Update"), act: "update:now" },
         }),
     close: "update:later",
     left: { label: tr("Later"), act: "update:later" },
@@ -4259,6 +4267,7 @@ ipcMain.on("next", (event, act, updateRequest) => {
   if (act === "daily:off") return void change("automaticUpdates", false);
   if (act === "update:later") return updates.later();
   if (act === "update:page") return updates.page();
+  if (act === "update:now") return updates.installOffer();
   if (act === "update:restart") return updates.restart();
   if (act === "practice" || act === "practice:last") {
     if (
@@ -4528,7 +4537,7 @@ else
     // auto-updates until a Lazy release repository is configured.
     config = {
       shareControls: true,
-      automaticUpdates: false,
+      automaticUpdates: true,
       shortcut: "Alt+Shift+Space",
       browserMode: "auto",
       cdpPort: 9222,
