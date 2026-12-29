@@ -500,7 +500,8 @@ h1 {
   border-color: var(--color-primary);
 }
 .card .st.go {
-  background: conic-gradient(var(--color-obsidian), transparent);
+  background: transparent;
+  box-shadow: none;
 }
 .card .btn.sec {
   background: var(--color-stone-2);

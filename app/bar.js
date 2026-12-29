@@ -7,7 +7,7 @@ const lastBarButton = () => ($("go").hidden ? $("gear") : $("go"));
 const wave = new Wave($("wave"));
 const barOrb = new ThinkingOrb($("orb"), {
   state: "working",
-  size: 24,
+  size: 26,
   dark: true,
   color: "#c4ff3e",
 });

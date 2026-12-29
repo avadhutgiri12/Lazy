@@ -178,10 +178,12 @@ button svg {
   width: 20px;
 }
 .st.go {
-  animation: turn 0.9s linear infinite;
-  background: conic-gradient(var(--color-primary), transparent);
+  background: transparent;
   box-shadow: none;
-  mask: radial-gradient(farthest-side, transparent 64%, black 67%);
+  overflow: visible;
+}
+.orb-auto {
+  display: block;
 }
 .st.ok {
   background: var(--color-ok);
@@ -603,6 +605,6 @@ button.ln:disabled {
     transition: none !important;
   }
   .st.go {
-    animation: turn 2.4s steps(8) infinite !important;
+    animation: none !important;
   }
 }

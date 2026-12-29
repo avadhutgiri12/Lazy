@@ -1,4 +1,5 @@
 const { spawn } = require("node:child_process");
+const { setTimeout: delay } = require("node:timers/promises");
 const { createHash } = require("node:crypto");
 const { createInterface } = require("node:readline");
 const { homedir, tmpdir } = require("node:os");

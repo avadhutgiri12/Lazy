@@ -317,7 +317,7 @@
   font-weight: 700;
 }
 .task-item.active .st.go {
-  background: conic-gradient(#0c0c0c, transparent);
+  background: transparent;
 }
 .task-item .task-tag {
   color: var(--color-text-3);

@@ -79,8 +79,8 @@
       const alpha = l.a ?? 1;
       const w = Math.min(1, Math.max(0, l.white));
       if (tintRgb) {
-        const strength = 0.25 + 0.75 * (1 - w);
-        ctx.strokeStyle = `rgba(${tintRgb[0]},${tintRgb[1]},${tintRgb[2]},${alpha * strength})`;
+        const strength = 0.45 + 0.55 * (1 - w);
+        ctx.strokeStyle = `rgba(${tintRgb[0]},${tintRgb[1]},${tintRgb[2]},${Math.min(1, alpha * strength)})`;
       } else {
         const g = Math.round((dark ? 1 - w : w) * 255);
         ctx.strokeStyle = `rgba(${g},${g},${g},${alpha})`;
@@ -95,8 +95,8 @@
       const alpha = d.a ?? 1;
       const w = Math.min(1, Math.max(0, d.white));
       if (tintRgb) {
-        const strength = 0.22 + 0.78 * (1 - w);
-        ctx.fillStyle = `rgba(${tintRgb[0]},${tintRgb[1]},${tintRgb[2]},${alpha * strength})`;
+        const strength = 0.45 + 0.55 * (1 - w);
+        ctx.fillStyle = `rgba(${tintRgb[0]},${tintRgb[1]},${tintRgb[2]},${Math.min(1, alpha * strength)})`;
       } else {
         const g = Math.round((dark ? 1 - w : w) * 255);
         ctx.fillStyle = `rgba(${g},${g},${g},${alpha})`;
@@ -717,6 +717,80 @@
         cancelAnimationFrame(this.frame);
         this.frame = null;
       }
+    }
+  }
+
+  // Auto-upgrade any legacy `.st.go` loading dots into live ThinkingOrbs
+  const mountedOrbs = new WeakMap();
+  function upgradeSpinnerNode(el) {
+    if (!el || el.nodeType !== 1 || !el.classList?.contains("st")) return;
+    const isGo = el.classList.contains("go");
+    const existing = mountedOrbs.get(el);
+    if (!isGo) {
+      if (existing) {
+        existing.orb.stop();
+        existing.canvas.remove();
+        mountedOrbs.delete(el);
+      }
+      return;
+    }
+    if (existing) return;
+    const inLightCard = !!el.closest(".card, .bright, .doc-tile, .tcard.hero, .task-item.active");
+    const sz = Math.max(20, Math.min(30, el.offsetWidth || 22));
+    const canvas = document.createElement("canvas");
+    canvas.className = "orb-auto";
+    canvas.setAttribute("aria-hidden", "true");
+    el.appendChild(canvas);
+    const label = el.closest(".ln, .task-item, #command")?.textContent || "";
+    const orb = new ThinkingOrb(canvas, {
+      state: pickOrbState(label),
+      size: sz,
+      dark: !inLightCard,
+      color: inLightCard ? "#0c0c0c" : "#c4ff3e",
+    });
+    orb.start();
+    mountedOrbs.set(el, { orb, canvas });
+  }
+  function scanSpinners(rootEl) {
+    if (!rootEl || !rootEl.querySelectorAll) return;
+    if (rootEl.classList?.contains("st")) upgradeSpinnerNode(rootEl);
+    for (const el of rootEl.querySelectorAll(".st")) upgradeSpinnerNode(el);
+  }
+  if (typeof MutationObserver !== "undefined" && typeof document !== "undefined") {
+    const startObserver = () => {
+      scanSpinners(document.body);
+      const mo = new MutationObserver((records) => {
+        for (const r of records) {
+          if (r.type === "attributes" && r.attributeName === "class") {
+            upgradeSpinnerNode(r.target);
+          } else if (r.type === "childList") {
+            for (const n of r.addedNodes) scanSpinners(n);
+            for (const n of r.removedNodes) {
+              if (n.nodeType === 1) {
+                const list = n.classList?.contains("st") ? [n] : [...(n.querySelectorAll?.(".st") || [])];
+                for (const st of list) {
+                  const rec = mountedOrbs.get(st);
+                  if (rec) {
+                    rec.orb.stop();
+                    mountedOrbs.delete(st);
+                  }
+                }
+              }
+            }
+          }
+        }
+      });
+      mo.observe(document.body, {
+        subtree: true,
+        childList: true,
+        attributes: true,
+        attributeFilter: ["class"],
+      });
+    };
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", startObserver, { once: true });
+    } else {
+      startObserver();
     }
   }
 
