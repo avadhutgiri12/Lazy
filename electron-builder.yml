@@ -48,7 +48,4 @@ nsis:
   createStartMenuShortcut: true
 portable:
   artifactName: Lazy-Portable-${version}.${ext}
-publish:
-  - provider: github
-    owner: avadhutgiri12
-    repo: Lazy
+publish: null
