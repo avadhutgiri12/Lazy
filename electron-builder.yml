@@ -1,0 +1,51 @@
+appId: app.lazy.desktop
+productName: Lazy
+copyright: Copyright © 2026 Lazy
+directories:
+  output: dist
+  buildResources: assets
+files:
+  - app/**/*
+  - assets/**/*
+  - package.json
+  - LICENSE
+  - "!**/*.cs"
+  - "!**/tests/**"
+asar: true
+asarUnpack:
+  - "**/koffi-win32-x64/**"
+  - "**/@koromix/**"
+extraResources:
+  - from: resources/controls
+    to: controls
+    filter:
+      - lazy-controls.exe
+  - from: resources/whisper
+    to: whisper
+    filter:
+      - "**/*"
+      - "!*-arm64.exe"
+  - from: resources/llama
+    to: llama
+    filter:
+      - "**/*"
+      - "!*-arm64.exe"
+win:
+  icon: assets/icon.ico
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+nsis:
+  artifactName: Lazy-Setup-${version}.${ext}
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+portable:
+  artifactName: Lazy-Portable-${version}.${ext}
+publish: null

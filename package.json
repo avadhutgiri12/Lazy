@@ -1,0 +1,33 @@
+{
+  "name": "lazy",
+  "productName": "Lazy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Control your Windows desktop, browsers, and multi-step tasks by voice or text",
+  "author": "Lazy",
+  "main": "app/main.js",
+  "scripts": {
+    "start": "electron .",
+    "test": "node --test tests/*.test.js",
+    "build:controls": "powershell -NoProfile -ExecutionPolicy Bypass -File scripts/build-controls.ps1",
+    "build:win": "electron-builder --win nsis portable --x64"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "docx": "^9.5.1",
+    "electron-updater": "6.8.11",
+    "jszip": "^3.10.1",
+    "koffi": "^3.5.0",
+    "pptxgenjs": "^4.0.1",
+    "tesseract-wasm": "0.11.0",
+    "ws": "^8.23.2"
+  },
+  "devDependencies": {
+    "electron": "^35.7.5",
+    "electron-builder": "^26.0.12"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  }
+}

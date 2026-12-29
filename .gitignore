@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.superpowers/
+*.log
+*.bak
+.DS_Store
+Thumbs.db
+resources/whisper/*-arm64.exe
+resources/llama/*-arm64.exe
+# Large third-party binaries kept locally / attached to GitHub Releases
+resources/whisper/*.bin
+resources/whisper/*.exe
+resources/llama/*.exe
