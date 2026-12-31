@@ -2,62 +2,89 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const { findUpdate, isNewerTag } = require("../app/updates");
 
-test("isNewerTag compares semver and build numbers correctly", () => {
-  assert.equal(isNewerTag("v1.0.1", "1.0.0", 0), true);
-  assert.equal(isNewerTag("v1.0.0-build.4", "1.0.0", 2), true);
-  assert.equal(isNewerTag("v1.0.0-build.2", "1.0.0", 2), false);
-  assert.equal(isNewerTag("v0.9.9", "1.0.0", 0), false);
+test("isNewerTag compares strict clean semver tags and rejects same, older, and -build.X tags", () => {
+  assert.equal(isNewerTag("v1.0.3", "1.0.2"), true);
+  assert.equal(isNewerTag("v1.1.0", "1.0.2"), true);
+  assert.equal(isNewerTag("v2.0.0", "1.0.2"), true);
+  assert.equal(isNewerTag("v1.0.2", "1.0.2"), false);
+  assert.equal(isNewerTag("v1.0.1", "1.0.2"), false);
+  assert.equal(isNewerTag("v1.0.2-build.10", "1.0.2"), false);
+  assert.equal(isNewerTag("v1.0.3-build.1", "1.0.2"), false);
 });
 
-test("findUpdate selects matching Windows x64 Setup or Portable asset and rejects untrusted URLs", () => {
+test("findUpdate ignores same version and -build.X tags, selects newer Setup/Portable, and rejects untrusted URLs", () => {
   const releases = [
     {
-      tag_name: "v1.0.1",
-      draft: true,
+      tag_name: "v1.0.2",
+      draft: false,
+      prerelease: false,
       assets: [
         {
-          name: "Lazy-Setup-1.0.1.exe",
+          name: "Lazy-Setup-1.0.2.exe",
           state: "uploaded",
-          browser_download_url: "https://github.com/avadhutgiri12/Lazy/releases/download/v1.0.1/Lazy-Setup-1.0.1.exe",
+          browser_download_url: "https://github.com/avadhutgiri12/Lazy/releases/download/v1.0.2/Lazy-Setup-1.0.2.exe",
         },
       ],
     },
     {
-      tag_name: "v1.0.0-build.5",
+      tag_name: "v1.0.2-build.12",
       draft: false,
+      prerelease: false,
       assets: [
         {
-          name: "Lazy-Setup-1.0.0.exe",
+          name: "Lazy-Setup-1.0.2.exe",
           state: "uploaded",
-          browser_download_url: "https://evil.example.com/Lazy-Setup-1.0.0.exe",
-        },
-      ],
-    },
-    {
-      tag_name: "v1.0.0-build.3",
-      draft: false,
-      assets: [
-        {
-          name: "Lazy-Setup-1.0.0.exe",
-          state: "uploaded",
-          browser_download_url: "https://github.com/avadhutgiri12/Lazy/releases/download/v1.0.0-build.3/Lazy-Setup-1.0.0.exe",
-        },
-        {
-          name: "Lazy-Portable-1.0.0.exe",
-          state: "uploaded",
-          browser_download_url: "https://github.com/avadhutgiri12/Lazy/releases/download/v1.0.0-build.3/Lazy-Portable-1.0.0.exe",
+          browser_download_url: "https://github.com/avadhutgiri12/Lazy/releases/download/v1.0.2-build.12/Lazy-Setup-1.0.2.exe",
         },
       ],
     },
   ];
 
-  const setup = findUpdate(releases, "1.0.0", "win32", "x64", false);
-  assert.equal(setup.tag, "v1.0.0-build.3");
-  assert.equal(setup.file, "Lazy-Setup-1.0.0.exe");
+  // No update popup when only same version or -build.X tags exist
+  assert.equal(findUpdate(releases, "1.0.2", "win32", "x64", false), null);
+
+  // Add an untrusted newer release (must be rejected) and a real v1.0.3 release
+  releases.push(
+    {
+      tag_name: "v1.0.4",
+      draft: false,
+      prerelease: false,
+      assets: [
+        {
+          name: "Lazy-Setup-1.0.4.exe",
+          state: "uploaded",
+          browser_download_url: "https://evil.example.com/Lazy-Setup-1.0.4.exe",
+        },
+      ],
+    },
+    {
+      tag_name: "v1.0.3",
+      draft: false,
+      prerelease: false,
+      assets: [
+        {
+          name: "Lazy-Setup-1.0.3.exe",
+          state: "uploaded",
+          browser_download_url: "https://github.com/avadhutgiri12/Lazy/releases/download/v1.0.3/Lazy-Setup-1.0.3.exe",
+        },
+        {
+          name: "Lazy-Portable-1.0.3.exe",
+          state: "uploaded",
+          browser_download_url: "https://github.com/avadhutgiri12/Lazy/releases/download/v1.0.3/Lazy-Portable-1.0.3.exe",
+        },
+      ],
+    },
+  );
+
+  const setup = findUpdate(releases, "1.0.2", "win32", "x64", false);
+  assert.equal(setup.tag, "v1.0.3");
+  assert.equal(setup.displayVersion, "1.0.3");
+  assert.equal(setup.file, "Lazy-Setup-1.0.3.exe");
   assert.equal(setup.portable, false);
 
-  const portable = findUpdate(releases, "1.0.0", "win32", "x64", true);
-  assert.equal(portable.tag, "v1.0.0-build.3");
-  assert.equal(portable.file, "Lazy-Portable-1.0.0.exe");
+  const portable = findUpdate(releases, "1.0.2", "win32", "x64", true);
+  assert.equal(portable.tag, "v1.0.3");
+  assert.equal(portable.displayVersion, "1.0.3");
+  assert.equal(portable.file, "Lazy-Portable-1.0.3.exe");
   assert.equal(portable.portable, true);
 });

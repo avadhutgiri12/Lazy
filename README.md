@@ -44,6 +44,9 @@
   <a href="https://github.com/avadhutgiri12/Lazy/releases/latest">
     <img src="https://img.shields.io/github/v/release/avadhutgiri12/Lazy?label=release&color=c4ff3e&labelColor=0c0c0c" alt="Latest release" />
   </a>
+  <a href="https://github.com/avadhutgiri12/Lazy/releases">
+    <img src="https://img.shields.io/github/downloads/avadhutgiri12/Lazy/total?label=downloads&color=c4ff3e&labelColor=0c0c0c" alt="Total downloads" />
+  </a>
   <img src="https://img.shields.io/badge/platform-Windows%2010%20%2F%2011%20x64-0c0c0c?labelColor=2a2a28" alt="Windows x64" />
   <a href="LICENSE">
     <img src="https://img.shields.io/badge/license-MIT-c4ff3e?labelColor=0c0c0c" alt="MIT License" />
@@ -62,8 +65,8 @@
 
 | Target | Download | First launch |
 | :--- | :--- | :--- |
-| **Windows Installer (x64)** | [**Lazy-Setup-1.0.2.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | Recommended. Standard NSIS installer with Desktop & Start Menu shortcuts. |
-| **Windows Portable (x64)** | [**Lazy-Portable-1.0.2.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | No install required. Double-click to run directly from any folder or USB drive. |
+| **Windows Installer (x64)** | [**Lazy-Setup-1.0.3.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | Recommended. Standard NSIS installer with automatic Desktop & Start Menu shortcuts. |
+| **Windows Portable (x64)** | [**Lazy-Portable-1.0.3.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | No install required. Double-click to run directly from any folder or USB drive. |
 
 **Automatic in-app updates.** On startup, Lazy automatically checks GitHub Releases for a newer version. If one is available, an on-screen banner appears—click **Update** and Lazy downloads, verifies, and installs the new version automatically (you can toggle this anytime in Settings).
 
@@ -266,9 +269,9 @@ npm start
 | Command | Purpose |
 | :--- | :--- |
 | `npm start` | Launch Lazy in development mode |
-| `npm test` | Run all 37 unit & regression tests |
+| `npm test` | Run all 39 unit & regression tests |
 | `npm run build:controls` | Compile `app/controls/lazy-helper.cs` → `resources/controls/lazy-controls.exe` |
-| `npm run build:win` | Package `dist\Lazy-Setup-1.0.2.exe` and `dist\Lazy-Portable-1.0.2.exe` (x64) |
+| `npm run build:win` | Package `dist\Lazy-Setup-1.0.3.exe` and `dist\Lazy-Portable-1.0.3.exe` (x64) |
 
 ---
 

@@ -44,8 +44,9 @@ nsis:
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: true
-  createDesktopShortcut: true
+  createDesktopShortcut: always
   createStartMenuShortcut: true
+  shortcutName: Lazy
 portable:
   artifactName: Lazy-Portable-${version}.${ext}
 publish: null

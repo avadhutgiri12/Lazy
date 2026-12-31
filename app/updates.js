@@ -11,15 +11,15 @@ const allowedDownloadPrefix =
   "https://github.com/" + repository + "/releases/download/";
 const day = 24 * 60 * 60 * 1000;
 const versionPattern = /^(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})\.(0|[1-9]\d{0,7})$/;
-const tagPattern = /^v(\d+\.\d+\.\d+)(?:-build\.(\d+))?$/;
+const tagPattern = /^v(\d+\.\d+\.\d+)$/;
 
 function parseTag(tag) {
-  const m = tagPattern.exec(String(tag || ""));
+  const m = tagPattern.exec(String(tag || "").trim());
   if (!m) return null;
-  return { version: m[1], build: m[2] ? Number(m[2]) : 0, tag: String(tag) };
+  return { version: m[1], tag: String(tag).trim() };
 }
 
-function isNewerTag(candidate, currentVersion, currentBuild = 0) {
+function isNewerTag(candidate, currentVersion) {
   const cand = typeof candidate === "string" ? parseTag(candidate) : candidate;
   if (!cand || !versionPattern.test(cand.version) || !versionPattern.test(currentVersion))
     return false;
@@ -28,41 +28,46 @@ function isNewerTag(candidate, currentVersion, currentBuild = 0) {
   for (let i = 0; i < 3; i++) {
     if (after[i] !== before[i]) return after[i] > before[i];
   }
-  return cand.build > currentBuild;
+  return false;
 }
 
 // Legacy helper kept exported for compatibility
 function newer(a, b) {
-  return isNewerTag("v" + a, b, 0);
+  return isNewerTag("v" + a, b);
 }
 
-// Select the newest non-draft GitHub Release matching this Windows x64 installation.
-// Never offer a downgrade, unknown asset, or untrusted download host.
+// Select the newest non-draft, non-prerelease GitHub Release with a strictly newer
+// clean semver tag (vX.Y.Z) matching this Windows x64 installation.
+// Never offer the same version, a downgrade, a -build.X tag, or an untrusted URL.
 function findUpdate(releases, current, platform = process.platform, arch = process.arch, portable = false) {
   if (!Array.isArray(releases) || !versionPattern.test(current))
     throw Error("Unexpected release data.");
   if (platform !== "win32" || arch !== "x64") return null;
 
-  const wantedRegex = portable
-    ? /^Lazy-Portable-\d+\.\d+\.\d+\.exe$/i
-    : /^Lazy-Setup-\d+\.\d+\.\d+\.exe$/i;
-
   let best = null;
   for (const release of releases) {
-    if (!release || typeof release !== "object" || release.draft || !Array.isArray(release.assets))
+    if (
+      !release ||
+      typeof release !== "object" ||
+      release.draft ||
+      release.prerelease ||
+      !Array.isArray(release.assets)
+    )
       continue;
     const parsed = parseTag(release.tag_name);
     if (!parsed) continue;
     const curVer = best ? best.version : current;
-    const curBuild = best ? best.build : 0;
-    if (!isNewerTag(parsed, curVer, curBuild)) continue;
+    if (!isNewerTag(parsed, curVer)) continue;
 
+    const wantedName = portable
+      ? `Lazy-Portable-${parsed.version}.exe`
+      : `Lazy-Setup-${parsed.version}.exe`;
     const asset = release.assets.find(
       (a) =>
         a &&
         a.state === "uploaded" &&
         typeof a.name === "string" &&
-        wantedRegex.test(a.name) &&
+        a.name.toLowerCase() === wantedName.toLowerCase() &&
         typeof a.browser_download_url === "string" &&
         a.browser_download_url.startsWith(allowedDownloadPrefix),
     );
@@ -70,8 +75,7 @@ function findUpdate(releases, current, platform = process.platform, arch = proce
     best = {
       tag: parsed.tag,
       version: parsed.version,
-      build: parsed.build,
-      displayVersion: parsed.build ? `${parsed.version} (Build #${parsed.build})` : parsed.version,
+      displayVersion: parsed.version,
       file: asset.name,
       url: asset.browser_download_url,
       size: asset.size || 0,
@@ -370,4 +374,4 @@ class Updates {
   }
 }
 
-module.exports = { findUpdate, isNewerTag, newer, installsItself, verifyManifest, Updates };
+module.exports = { findUpdate, parseTag, isNewerTag, newer, installsItself, verifyManifest, Updates };

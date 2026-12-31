@@ -218,12 +218,36 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // 5. Hydrate Latest GitHub Release Download URLs automatically
-  fetch("https://api.github.com/repos/avadhutgiri12/Lazy/releases/latest")
+  // 5. Hydrate Latest Clean Semver Release URLs & Total Downloads Counter from GitHub API
+  fetch("https://api.github.com/repos/avadhutgiri12/Lazy/releases?per_page=100")
     .then((r) => (r.ok ? r.json() : null))
-    .then((rel) => {
-      if (!rel || !Array.isArray(rel.assets)) return;
-      const tag = rel.tag_name || "v1.0.0";
+    .then((releases) => {
+      if (!Array.isArray(releases) || !releases.length) return;
+      const valid = releases.filter((r) => r && !r.draft && Array.isArray(r.assets));
+
+      // Sum total downloads across all Lazy Setup & Portable executables (zero telemetry)
+      let totalDownloads = 0;
+      for (const rel of valid) {
+        for (const asset of rel.assets) {
+          if (/^Lazy-(Setup|Portable)-.*\.exe$/i.test(asset?.name || "")) {
+            totalDownloads += Number(asset.download_count) || 0;
+          }
+        }
+      }
+      const formatted = totalDownloads.toLocaleString();
+      const totalEl = document.getElementById("total-downloads");
+      if (totalEl) totalEl.textContent = formatted;
+      const heroEl = document.getElementById("hero-downloads");
+      if (heroEl && totalDownloads > 0) heroEl.textContent = ` · ${formatted} DOWNLOADS`;
+
+      // Prefer latest clean semver release (vX.Y.Z); fall back to newest release
+      const cleanRel = valid.find(
+        (r) => !r.prerelease && /^v\d+\.\d+\.\d+$/.test(String(r.tag_name || "")),
+      );
+      const rel = cleanRel || valid[0];
+      if (!rel) return;
+
+      const tag = rel.tag_name || "v1.0.3";
       document.getElementById("nav-ver").textContent = tag;
       document.getElementById("release-meta").textContent = `Latest: ${tag} · Windows x64`;
       const setup = rel.assets.find((a) => /Lazy-Setup-.*\.exe$/i.test(a.name));

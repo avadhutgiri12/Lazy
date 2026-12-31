@@ -52,19 +52,31 @@ jobs:
       - name: Compute release tag & name
         id: meta
         shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           $pkg = Get-Content package.json -Raw | ConvertFrom-Json
-          if ($env:GITHUB_REF_TYPE -eq "tag") {
-            $tag = $env:GITHUB_REF_NAME
-            $name = "Lazy $tag"
-          } else {
-            $tag = "v$($pkg.version)-build.$($env:GITHUB_RUN_NUMBER)"
-            $name = "Lazy v$($pkg.version) (Build #$($env:GITHUB_RUN_NUMBER))"
+          $version = $pkg.version
+          $tag = if ($env:GITHUB_REF_TYPE -eq "tag") { $env:GITHUB_REF_NAME } else { "v$version" }
+          $cleanVer = $tag -replace '^v', ''
+          $name = "Lazy-$cleanVer"
+          $publish = "true"
+          if ($env:GITHUB_REF_TYPE -ne "tag") {
+            $headers = @{ Authorization = "Bearer $env:GH_TOKEN"; "User-Agent" = "Lazy-CI" }
+            try {
+              Invoke-RestMethod -Uri "https://api.github.com/repos/${{ github.repository }}/releases/tags/$tag" -Headers $headers | Out-Null
+              Write-Host "Release $tag already exists; skipping publish until package.json version is bumped."
+              $publish = "false"
+            } catch {
+              $publish = "true"
+            }
           }
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "name=$name" >> $env:GITHUB_OUTPUT
+          "publish=$publish" >> $env:GITHUB_OUTPUT
 
       - name: Publish GitHub Release
+        if: steps.meta.outputs.publish == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.meta.outputs.tag }}

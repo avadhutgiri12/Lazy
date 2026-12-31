@@ -798,6 +798,39 @@ h2 {
   margin-top: 14px;
 }
 
+.dl-total-stat {
+  align-items: center;
+  background: #171717;
+  border: 1px solid rgba(196, 255, 62, 0.35);
+  border-radius: 999px;
+  color: var(--white);
+  display: inline-flex;
+  font-size: 13px;
+  font-weight: 700;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 9px 18px;
+}
+
+.dl-total-dot {
+  background: var(--lime);
+  border-radius: 50%;
+  box-shadow: 0 0 10px rgba(196, 255, 62, 0.65);
+  height: 8px;
+  width: 8px;
+}
+
+.dl-total-label {
+  color: #b4b4ac;
+}
+
+.dl-total-stat b {
+  color: var(--lime);
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+
 .dl-cards {
   display: grid;
   gap: 14px;
