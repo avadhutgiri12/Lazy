@@ -11,3 +11,5 @@ resources/llama/*-arm64.exe
 resources/whisper/*.bin
 resources/whisper/*.exe
 resources/llama/*.exe
+resources/tinyasr/*.gz
+resources/tinyasr/*.wasm

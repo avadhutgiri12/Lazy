@@ -1,11 +1,11 @@
 $ErrorActionPreference = "Stop"
 
 $Root = Split-Path -Parent $PSScriptRoot
-$WhisperDir = Join-Path $Root "resources\whisper"
+$TinyDir = Join-Path $Root "resources\tinyasr"
 $LlamaDir = Join-Path $Root "resources\llama"
 $TempDir = Join-Path ([System.IO.Path]::GetTempPath()) "lazy-runtime-fetch"
 
-New-Item -ItemType Directory -Force -Path $WhisperDir, $LlamaDir, $TempDir | Out-Null
+New-Item -ItemType Directory -Force -Path $TinyDir, $LlamaDir, $TempDir | Out-Null
 
 $Headers = @{
   "User-Agent" = "Lazy-CI-Builder"
@@ -29,38 +29,36 @@ function Find-AssetUrl($Repo, $Pattern, $FallbackUrl) {
   return $FallbackUrl
 }
 
-# 1. Whisper.cpp Windows x64 server binary
-$WhisperExe = Join-Path $WhisperDir "whisper-server.exe"
-$WhisperCompat = Join-Path $WhisperDir "whisper-server-compat.exe"
-$WhisperModel = Join-Path $WhisperDir "ggml-base-q5_1.bin"
-$WhisperLic = Join-Path $WhisperDir "LICENSE"
+# 1. TinyASR WebAssembly runtime + English & Hindi INT4 models + TinyLID + Silero VAD
+$TinyAssets = @(
+  @{ Name = "tinyasr-relaxed.wasm"; Url = "https://raw.githubusercontent.com/dkaraush/tinyasr/main/web/tinyasr-relaxed.wasm" },
+  @{ Name = "tinyasr.wasm";         Url = "https://raw.githubusercontent.com/dkaraush/tinyasr/main/web/tinyasr.wasm" },
+  @{ Name = "en-ru-uk.tzf.gz";      Url = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/en-ru-uk.tzf.gz" },
+  @{ Name = "hi-mr-ur.tzf.gz";      Url = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/hi-mr-ur.tzf.gz" },
+  @{ Name = "tinylid.bin.gz";       Url = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/tinylid.bin.gz" },
+  @{ Name = "silero_vad.onnx.gz";   Url = "https://huggingface.co/TelegramMessenger/TinyASR/resolve/main/models/silero_vad.onnx.gz" }
+)
 
-if (-not (Test-Path $WhisperExe)) {
-  Write-Host "Fetching whisper.cpp Windows x64 binary..."
-  $url = Find-AssetUrl "ggml-org/whisper.cpp" "^whisper-bin-x64\.zip$" "https://github.com/ggml-org/whisper.cpp/releases/download/b5907/whisper-bin-x64.zip"
-  $zip = Join-Path $TempDir "whisper-bin-x64.zip"
-  Invoke-WebRequest -Uri $url -OutFile $zip -Headers $Headers
-  $ext = Join-Path $TempDir "whisper-extract"
-  Remove-Item -Recurse -Force $ext -ErrorAction SilentlyContinue
-  Expand-Archive -Path $zip -DestinationPath $ext -Force
-
-  $serverFound = Get-ChildItem -Path $ext -Recurse -Filter "whisper-server.exe" | Select-Object -First 1
-  if (-not $serverFound) { throw "whisper-server.exe not found inside $url" }
-  $binDir = $serverFound.Directory.FullName
-  Copy-Item (Join-Path $binDir "whisper-server.exe") $WhisperExe -Force
-  Get-ChildItem -Path $binDir -Filter "*.dll" | ForEach-Object { Copy-Item $_.FullName $WhisperDir -Force }
-  if (-not (Test-Path $WhisperCompat)) {
-    Copy-Item $WhisperExe $WhisperCompat -Force
+foreach ($item in $TinyAssets) {
+  $dest = Join-Path $TinyDir $item.Name
+  if (-not (Test-Path $dest)) {
+    Write-Host "Downloading $($item.Name)..."
+    Invoke-WebRequest -Uri $item.Url -OutFile $dest -Headers $Headers
   }
 }
 
-if (-not (Test-Path $WhisperModel)) {
-  Write-Host "Downloading ggml-base-q5_1.bin model..."
-  Invoke-WebRequest -Uri "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin" -OutFile $WhisperModel -Headers $Headers
-}
+$TinyLic = Join-Path $TinyDir "LICENSE"
+if (-not (Test-Path $TinyLic)) {
+  @"
+TinyASR (models, runtime WebAssembly, and tinylid)
+Copyright (c) Telegram Messenger / Dmytro Karaush (https://github.com/dkaraush/tinyasr)
+Model repository: https://huggingface.co/TelegramMessenger/TinyASR
+Licensed under the Apache License, Version 2.0.
 
-if (-not (Test-Path $WhisperLic)) {
-  "MIT License - Copyright (c) 2023-2026 Georgi Gerganov / ggml-org/whisper.cpp" | Set-Content -Path $WhisperLic -Encoding UTF8
+Silero VAD (silero_vad.onnx.gz)
+Copyright (c) Silero Team (https://github.com/snakers4/silero-vad)
+Licensed under the MIT License.
+"@ | Set-Content -Path $TinyLic -Encoding UTF8
 }
 
 # 2. Llama.cpp Windows x64 CPU server binary
@@ -88,10 +86,21 @@ if (-not (Test-Path $LlamaLic)) {
 }
 
 # Verify required files exist
-foreach ($req in @($WhisperExe, $WhisperCompat, $WhisperModel, $WhisperLic, $LlamaExe, $LlamaLic)) {
+$Required = @(
+  (Join-Path $TinyDir "tinyasr-relaxed.wasm"),
+  (Join-Path $TinyDir "tinyasr.wasm"),
+  (Join-Path $TinyDir "en-ru-uk.tzf.gz"),
+  (Join-Path $TinyDir "hi-mr-ur.tzf.gz"),
+  (Join-Path $TinyDir "tinylid.bin.gz"),
+  (Join-Path $TinyDir "silero_vad.onnx.gz"),
+  $TinyLic,
+  $LlamaExe,
+  $LlamaLic
+)
+foreach ($req in $Required) {
   if (-not (Test-Path $req)) { throw "Missing required runtime file: $req" }
 }
 
 Remove-Item -Recurse -Force $TempDir -ErrorAction SilentlyContinue
 Write-Host "Runtime assets ready:"
-Get-ChildItem $WhisperDir, $LlamaDir -File | Select-Object DirectoryName, Name, @{N="MB";E={[math]::Round($_.Length/1MB,2)}}
+Get-ChildItem $TinyDir, $LlamaDir -File | Select-Object DirectoryName, Name, @{N="MB";E={[math]::Round($_.Length/1MB,2)}}

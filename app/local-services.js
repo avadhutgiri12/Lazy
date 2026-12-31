@@ -471,6 +471,42 @@ async function transcribe(wav, request, signal, language, tr, clip) {
     : endpoint("whisper");
   const audio = Buffer.from(wav.split(",")[1], "base64");
   const limit = whisperTimeout * parts(audio);
+  if (server?.kind === "tinyasr") {
+    const automatic = token === "auto";
+    const chosen = automatic ? "auto" : server.supports(token) ? token : null;
+    if (!chosen) {
+      throw Error(
+        "TinyASR has no speech model for this language. Choose English, Hindi, or Auto.",
+      );
+    }
+    const res = await server
+      .transcribe(audio, {
+        language: chosen,
+        signal,
+        limit,
+        beam: clip?.preview ? 1 : 0,
+      })
+      .catch((error) => {
+        if (signal?.aborted) throw error;
+        if (error?.name === "TimeoutError")
+          throw timeoutError(
+            error,
+            signal,
+            limit,
+            "Local speech recognition took more than {seconds} seconds. Try a shorter command.",
+            tr,
+          );
+        server.restart(url);
+        throw Error("Voice stopped unexpectedly. Try again.");
+      });
+    signal?.throwIfAborted();
+    if (automatic && res.text && res.lang) {
+      const remember = () => (server.spoken = res.lang);
+      if (clip) clip.rememberLanguage = remember;
+      else remember();
+    }
+    return cleanTranscript(plain(res.text || ""), language);
+  }
   const frames = server && speechPositions(audio);
   if (frames && server.smallModel && onlyHiss(audio)) return "";
   let window = speechWindow(server, frames);

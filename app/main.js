@@ -71,7 +71,7 @@ const {
   expectLanguages,
   WhisperUnavailable,
 } = require("./local-services");
-const { WhisperServer } = require("./whisper");
+const { TinyASRServer } = require("./tinyasr");
 const { Subscription, Server } = require("./codex");
 const { OpenRouter, OpenRouterText, catalog } = require("./openrouter");
 const { OpenAI, Google } = require("./openai");
@@ -309,12 +309,10 @@ const packagedPrograms = (name) =>
     ? path.join(process.resourcesPath, name)
     : path.join(__dirname, "../resources", name);
 function packagedWhisper() {
-  if (linux || process.env.LAZY_WHISPER_PORT) return;
-  const server = new WhisperServer(packagedPrograms("whisper"), {
-    translated: windows && app.runningUnderARM64Translation,
-  });
+  if (process.env.LAZY_WHISPER_PORT) return;
+  const server = new TinyASRServer(packagedPrograms("tinyasr"));
   server.incomplete = !server.available();
-  // From source, people may not have built it. An installed app always has it.
+  // From source, people may not have fetched the models yet. An installed app always has them.
   if (server.incomplete && !app.isPackaged) return;
   whisper = server;
   usePackagedWhisper(server);

@@ -1,6 +1,9 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
-const { findUpdate, isNewerTag } = require("../app/updates");
+const fs = require("node:fs");
+const os = require("node:os");
+const path = require("node:path");
+const { findUpdate, isNewerTag, Updates } = require("../app/updates");
 
 test("isNewerTag compares strict clean semver tags and rejects same, older, and -build.X tags", () => {
   assert.equal(isNewerTag("v1.0.3", "1.0.2"), true);
@@ -87,4 +90,48 @@ test("findUpdate ignores same version and -build.X tags, selects newer Setup/Por
   assert.equal(portable.displayVersion, "1.0.3");
   assert.equal(portable.file, "Lazy-Portable-1.0.3.exe");
   assert.equal(portable.portable, true);
+});
+
+test("REGRESSION: downloadAndLaunch handles stream abort cleanly without ERR_STREAM_DESTROYED and removes .part file", async () => {
+  const partPath = path.join(os.tmpdir(), "lazy-update", "Lazy-Setup-1.1.0-abort-test.exe.part");
+  try { fs.unlinkSync(partPath); } catch {}
+
+  const fakeStream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new Uint8Array([0x4d, 0x5a, 0x90, 0x00]));
+      controller.error(new Error("Simulated network timeout"));
+    },
+  });
+
+  const updater = new Updates({
+    app: { getVersion: () => "1.0.3", quit: () => {} },
+    shell: { openExternal: async () => {} },
+    request: async () => ({
+      ok: true,
+      headers: { get: () => "1024" },
+      body: fakeStream,
+    }),
+    ask: async () => false,
+    progress: () => {},
+    busy: () => false,
+    offered: () => {},
+    installs: () => true,
+    platform: "win32",
+    arch: "x64",
+  });
+
+  await assert.rejects(
+    () =>
+      updater.downloadAndLaunch({
+        tag: "v1.1.0",
+        version: "1.1.0",
+        displayVersion: "1.1.0",
+        file: "Lazy-Setup-1.1.0-abort-test.exe",
+        url: "https://github.com/avadhutgiri12/Lazy/releases/download/v1.1.0/Lazy-Setup-1.1.0-abort-test.exe",
+        size: 1024,
+        portable: false,
+      }),
+    /Simulated network timeout/,
+  );
+  assert.equal(fs.existsSync(partPath), false, ".part file must be cleaned up after stream error");
 });

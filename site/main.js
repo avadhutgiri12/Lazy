@@ -247,7 +247,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const rel = cleanRel || valid[0];
       if (!rel) return;
 
-      const tag = rel.tag_name || "v1.0.3";
+      const tag = rel.tag_name || "v1.1.0";
       document.getElementById("nav-ver").textContent = tag;
       document.getElementById("release-meta").textContent = `Latest: ${tag} · Windows x64`;
       const setup = rel.assets.find((a) => /Lazy-Setup-.*\.exe$/i.test(a.name));

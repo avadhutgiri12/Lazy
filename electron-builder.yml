@@ -20,11 +20,10 @@ extraResources:
     to: controls
     filter:
       - lazy-controls.exe
-  - from: resources/whisper
-    to: whisper
+  - from: resources/tinyasr
+    to: tinyasr
     filter:
       - "**/*"
-      - "!*-arm64.exe"
   - from: resources/llama
     to: llama
     filter:

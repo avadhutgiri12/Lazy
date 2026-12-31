@@ -65,8 +65,8 @@
 
 | Target | Download | First launch |
 | :--- | :--- | :--- |
-| **Windows Installer (x64)** | [**Lazy-Setup-1.0.3.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | Recommended. Standard NSIS installer with automatic Desktop & Start Menu shortcuts. |
-| **Windows Portable (x64)** | [**Lazy-Portable-1.0.3.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | No install required. Double-click to run directly from any folder or USB drive. |
+| **Windows Installer (x64)** | [**Lazy-Setup-1.1.0.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | Recommended. Standard NSIS installer with automatic Desktop & Start Menu shortcuts. |
+| **Windows Portable (x64)** | [**Lazy-Portable-1.1.0.exe**](https://github.com/avadhutgiri12/Lazy/releases/latest) | No install required. Double-click to run directly from any folder or USB drive. |
 
 **Automatic in-app updates.** On startup, Lazy automatically checks GitHub Releases for a newer version. If one is available, an on-screen banner appears—click **Update** and Lazy downloads, verifies, and installs the new version automatically (you can toggle this anytime in Settings).
 
@@ -75,7 +75,7 @@
 > [!NOTE]
 > **Windows SmartScreen says “Windows protected your PC / Don’t run”?** Lazy is an unsigned, open-source project and is **completely safe to run**. When starting the installer or portable app for the first time, simply click **More info** → **Run anyway**. You can also inspect the entire source code or build directly from source below.
 
-**Local voice & offline model binaries.** Large third-party binaries (`whisper-server.exe`, `ggml-base-q5_1.bin`, `llama-server.exe`) are excluded from git history to keep the repository lightweight. Local builds include any binaries placed under `resources/whisper/` and `resources/llama/`.
+**Local voice & offline model binaries.** Large third-party models (`resources/tinyasr/*.tzf.gz`, `*.wasm`, `tinylid.bin.gz`, `silero_vad.onnx.gz`, and `llama-server.exe`) are excluded from git history to keep the repository lightweight and are downloaded automatically during CI builds via `scripts/fetch-runtime.ps1`.
 
 ---
 
@@ -170,7 +170,7 @@ On first launch, Lazy guides you through choosing an AI connection, microphone s
 **Drag anywhere:** Grab the white hexagon-**L** badge on the left edge of the command bar to reposition it on any monitor.
 
 > [!IMPORTANT]
-> **Stop anytime with <kbd>Esc</kbd> or the white Stop button.** Lazy keeps speech-to-text local with Whisper when bundled. When a live streaming AI provider (such as Gemini Live) is active, microphone audio and periodic screen frames are streamed only while that session is running—and backpressure protection prevents upload stalls.
+> **Stop anytime with <kbd>Esc</kbd> or the white Stop button.** Lazy keeps speech-to-text local with **TinyASR** (English, Hindi, and automatic language detection via TinyLID + Silero VAD — no GPU or cloud required). When a live streaming AI provider (such as Gemini Live) is active, microphone audio and periodic screen frames are streamed only while that session is running—and backpressure protection prevents upload stalls.
 
 ---
 
@@ -247,7 +247,7 @@ Yes. Pressing <kbd>Esc</kbd> or clicking the Stop button immediately aborts the 
 In Chrome/Edge CDP and the built-in Lazy Browser, Lazy injects a lightweight DOM snapshot script that assigns stable refs (`e1`, `e2`…) to clickable results, verifies the `snapId` hasn't gone stale, and clicks the exact element bounds.
 
 ### Are the third-party binaries stored in Git?
-No. Large files (`resources/whisper/*.bin`, `resources/whisper/*.exe`, `resources/llama/*.exe`, `dist/`, `node_modules/`) are listed in `.gitignore`. The C# source for `lazy-controls.exe` is in the repository and rebuilt automatically in CI.
+No. Large files (`resources/tinyasr/*.gz`, `resources/tinyasr/*.wasm`, `resources/llama/*.exe`, `dist/`, `node_modules/`) are listed in `.gitignore`. The C# source for `lazy-controls.exe` is in the repository and rebuilt automatically in CI.
 
 ### What tests cover the core modules?
 `npm test` runs **37 Node unit & regression tests** across `controls-protocol`, `app-index`, `browser-dom`, `browser-router`, `planner`, `workspace-tools`, `agent-tools`, `options`, and `gemini-backpressure`.
@@ -269,9 +269,9 @@ npm start
 | Command | Purpose |
 | :--- | :--- |
 | `npm start` | Launch Lazy in development mode |
-| `npm test` | Run all 39 unit & regression tests |
+| `npm test` | Run all 42 unit & regression tests |
 | `npm run build:controls` | Compile `app/controls/lazy-helper.cs` → `resources/controls/lazy-controls.exe` |
-| `npm run build:win` | Package `dist\Lazy-Setup-1.0.3.exe` and `dist\Lazy-Portable-1.0.3.exe` (x64) |
+| `npm run build:win` | Package `dist\Lazy-Setup-1.1.0.exe` and `dist\Lazy-Portable-1.1.0.exe` (x64) |
 
 ---
 
@@ -280,5 +280,5 @@ npm start
 Released under the [MIT License](LICENSE).
 
 - UI thinking animations adapted from [Thinking Orbs](https://github.com/Jakubantalik/thinking-orbs) (`Copyright (c) 2026 Jakub Antalik`, MIT License).
-- Optional local runtime engines: `whisper.cpp` and `llama.cpp` retain their respective licenses under `resources/`.
+- Local runtime engines: [TelegramMessenger/TinyASR](https://huggingface.co/TelegramMessenger/TinyASR) / `dkaraush/tinyasr` (Apache 2.0), Silero VAD (MIT), and `llama.cpp` (MIT) retain their respective licenses under `resources/`.
 - Demo video audio uses bundled CC0 Kenney SFX and CC BY 4.0 music by Sascha Ende (`ende.app`).

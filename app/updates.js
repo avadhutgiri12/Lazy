@@ -206,6 +206,7 @@ class Updates {
 
   // Triggered when the user clicks the "Update" button on the startup notification.
   async installOffer() {
+    if (this.getting) return;
     const update = this.offer;
     if (!update) return;
     this.offer = null;
@@ -279,7 +280,7 @@ class Updates {
 
     const response = await this.request(update.url, {
       headers: { "User-Agent": "Lazy-AutoUpdater" },
-      signal: AbortSignal.timeout(120000),
+      signal: AbortSignal.timeout(300000),
     });
     if (!response.ok || !response.body) throw Error("Download failed.");
 
@@ -288,17 +289,27 @@ class Updates {
     const dest = path.join(dir, path.basename(update.file));
     const tmpDest = dest + ".part";
     const total = Number(response.headers.get("content-length")) || update.size || 0;
-    const out = fs.createWriteStream(tmpDest);
     const reader = response.body.getReader();
+    let handle = null;
     let received = 0;
+    let failed = false;
 
     try {
+      // Write sequentially via FileHandle to enforce backpressure and prevent
+      // ERR_STREAM_DESTROYED uncaught exceptions on timeouts or aborted downloads.
+      handle = await fs.promises.open(tmpDest, "w");
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
-        if (value) {
-          out.write(Buffer.from(value));
-          received += value.byteLength;
+        if (value && value.byteLength > 0) {
+          const buf = Buffer.from(value.buffer, value.byteOffset, value.byteLength);
+          let written = 0;
+          while (written < buf.length) {
+            const { bytesWritten } = await handle.write(buf, written, buf.length - written);
+            if (bytesWritten <= 0) throw Error("Write failed during update download.");
+            written += bytesWritten;
+          }
+          received += buf.length;
           if (total > 0) {
             const pct = Math.max(0, Math.min(100, Math.round((received / total) * 100)));
             this.progress(
@@ -308,14 +319,18 @@ class Updates {
           }
         }
       }
-      await new Promise((resolve, reject) => {
-        out.end(() => resolve());
-        out.on("error", reject);
-      });
     } catch (err) {
-      out.destroy();
-      try { fs.unlinkSync(tmpDest); } catch {}
+      failed = true;
+      await reader.cancel().catch(() => {});
       throw err;
+    } finally {
+      if (handle) {
+        await handle.close().catch(() => {});
+        handle = null;
+      }
+      if (failed) {
+        try { fs.unlinkSync(tmpDest); } catch {}
+      }
     }
 
     // Verify PE MZ magic bytes before running any downloaded executable.
