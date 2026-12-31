@@ -1,4 +1,5 @@
 $ErrorActionPreference = "Stop"
+$ProgressPreference = "SilentlyContinue"
 
 $Root = Split-Path -Parent $PSScriptRoot
 $TinyDir = Join-Path $Root "resources\tinyasr"

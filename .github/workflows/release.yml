@@ -37,12 +37,12 @@ jobs:
         shell: pwsh
         run: npm run build:controls
 
-      - name: Run unit tests
-        run: npm test
-
       - name: Fetch TinyASR & Llama Windows x64 runtimes
         shell: pwsh
         run: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-runtime.ps1
+
+      - name: Run unit tests
+        run: npm test
 
       - name: Build Windows Setup & Portable executables (x64)
         env:
